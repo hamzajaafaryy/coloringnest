@@ -45,6 +45,18 @@ test('JSON with the legacy cardDescription field still imports', () => {
   assert.deepEqual(validateStudioSeo({ ...valid(), cardDescription: 'Old unused field' }).issues, []);
 });
 
+test('legacy JSON without the six optional section fields remains preview-safe', () => {
+  const legacy = valid();
+  for (const field of ['meetYourColoringPage', 'whatYoullNeed', 'funColoringIdeas', 'learningActivity', 'makeItYourOwn', 'printingTips']) {
+    delete legacy[field];
+  }
+  const result = validateStudioSeo(legacy);
+  assert.equal(result.seo !== null, true);
+  for (const field of ['meetYourColoringPage', 'whatYoullNeed', 'funColoringIdeas', 'learningActivity', 'makeItYourOwn', 'printingTips']) {
+    assert.ok(result.issues.some(issue => issue.includes(field)));
+  }
+});
+
 test('new JSON requires all six complete section fields', () => {
   const missing = valid();
   delete missing.funColoringIdeas;
