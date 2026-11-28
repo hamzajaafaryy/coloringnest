@@ -122,7 +122,7 @@ export default async function ColoringDetail({ page, printable = false }: { page
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
           <div className="min-w-0 rounded-[2rem] border-2 border-[#2b2140] bg-[#c4a8f8] p-3 shadow-[6px_6px_0_rgba(43,33,64,0.16)] sm:p-5">
-            <figure className="printable-artwork relative mx-auto flex aspect-[3/4] w-full max-w-[600px] max-h-[75vh] min-h-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#2b2140] bg-white p-3 shadow-[3px_3px_0_#2b2140] sm:p-5">
+            <figure className="printable-artwork relative mx-auto flex aspect-[3/4] w-full max-w-[min(600px,56.25vh)] min-h-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#2b2140] bg-white p-3 shadow-[3px_3px_0_#2b2140] sm:p-5">
               {imageAssets ? <picture className="flex h-full w-full items-center justify-center">
                 <source media="print" srcSet={imageAssets.printUrl} />
                 {optimizeLegacy ? <LegacyResponsiveImage src={imageAssets.previewUrl} alt={page.altText || page.title}
