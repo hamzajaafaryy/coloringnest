@@ -4,7 +4,7 @@ import ColoringCollection from "./ColoringCollection";
 import CollectionDownloadButton from "./CollectionDownloadButton";
 import Link from "next/link";
 import LegacyResponsiveImage from "@/components/LegacyResponsiveImage";
-import { Download, Heart, Palette, Printer, Sparkles } from "lucide-react";
+import { Download, Heart, Palette, Printer, Sparkles, BookOpen, Backpack, Lightbulb, Pencil } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import DownloadButton from "@/components/DownloadButton";
 import ImageDownloadButton from "@/components/ImageDownloadButton";
@@ -153,33 +153,40 @@ export default async function ColoringDetail({ page, printable = false }: { page
           <h2 className="text-2xl font-black">About {isCollection ? "this coloring collection" : "this coloring picture"}</h2>
           {page.description.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => <p key={index} className="max-w-3xl text-sm leading-8 text-[#514461] sm:text-base">{paragraph}</p>)}
         </section>}
-        {hasSections && <section aria-label="Coloring page guide" className="grid gap-4 md:grid-cols-2">
+        {hasSections && <section aria-label="Coloring page guide" className="space-y-5">
+          <header className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#2b2140] bg-[#ffd23f] px-4 py-1.5 text-xs font-black uppercase tracking-wide text-[#2b2140] shadow-[3px_3px_0_rgba(43,33,64,0.16)]"><Sparkles aria-hidden="true" className="h-4 w-4" /> Little artists&apos; corner</span>
+            <h2 className="mt-3 text-2xl font-black tracking-tight text-[#2b2140] sm:text-3xl">Let&apos;s make something colorful!</h2>
+            <p className="mt-2 text-sm leading-6 text-[#73677d]">Simple ideas, playful activities, and helpful tips for your creative time.</p>
+          </header>
+          <div className="grid gap-4 md:grid-cols-2">
           {page.meetYourColoringPage?.trim() && <div className="rounded-3xl border-2 border-[#2b2140] bg-white p-5 shadow-[4px_4px_0_rgba(43,33,64,0.12)] sm:p-6">
-            <h2 className="text-xl font-black">Meet your coloring page</h2>
+            <div className="mb-3 flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#2b2140] bg-[#c4a8f8]"><BookOpen aria-hidden="true" className="h-5 w-5" /></span><h3 className="text-lg font-black leading-tight">Meet your coloring page</h3></div>
             <p className="mt-3 text-sm leading-7 text-[#514461]">{page.meetYourColoringPage}</p>
           </div>}
           {materials.length > 0 && <div className="rounded-3xl border-2 border-[#2b2140] bg-[#c9f2dc] p-5 shadow-[4px_4px_0_rgba(43,33,64,0.12)] sm:p-6">
-            <h2 className="text-xl font-black">What you&apos;ll need</h2>
+            <div className="mb-3 flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#2b2140] bg-white"><Backpack aria-hidden="true" className="h-5 w-5" /></span><h3 className="text-lg font-black leading-tight">What you&apos;ll need</h3></div>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[#2b2140]">{materials.map((item, index) => <li key={index}>{item}</li>)}</ul>
           </div>}
           {coloringIdeas.length > 0 && <div className="rounded-3xl border-2 border-[#2b2140] bg-[#fff0c2] p-5 shadow-[4px_4px_0_rgba(43,33,64,0.12)] sm:p-6">
-            <h2 className="text-xl font-black">Fun coloring ideas</h2>
+            <div className="mb-3 flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#2b2140] bg-[#ffd23f]"><Lightbulb aria-hidden="true" className="h-5 w-5" /></span><h3 className="text-lg font-black leading-tight">Fun coloring ideas</h3></div>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[#2b2140]">{coloringIdeas.map((idea, index) => <li key={index}>{idea}</li>)}</ul>
           </div>}
           {learningActivity && <div className="rounded-3xl border-2 border-[#2b2140] bg-[#e9ddff] p-5 shadow-[4px_4px_0_rgba(43,33,64,0.12)] sm:p-6">
-            <h2 className="text-xl font-black">{learningActivity.title}</h2>
+            <div className="mb-3 flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#2b2140] bg-white"><BookOpen aria-hidden="true" className="h-5 w-5" /></span><h3 className="text-lg font-black leading-tight">{learningActivity.title}</h3></div>
             <p className="mt-3 text-sm leading-7 text-[#514461]">{learningActivity.description}</p>
             <p className="mt-3 text-sm leading-7 text-[#514461]"><strong>Try it:</strong> {learningActivity.activity}</p>
           </div>}
           {makeItYourOwn && <div className="rounded-3xl border-2 border-[#2b2140] bg-[#ffdbe5] p-5 shadow-[4px_4px_0_rgba(43,33,64,0.12)] sm:p-6">
-            <h2 className="text-xl font-black">Make it your own</h2>
+            <div className="mb-3 flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#2b2140] bg-white"><Pencil aria-hidden="true" className="h-5 w-5" /></span><h3 className="text-lg font-black leading-tight">Make it your own</h3></div>
             <p className="mt-3 text-sm leading-7 text-[#514461]">{makeItYourOwn.description}</p>
             <p className="mt-3 text-sm leading-7 text-[#514461]"><strong>Challenge:</strong> {makeItYourOwn.challenge}</p>
           </div>}
           {printingTips.length > 0 && <div className="rounded-3xl border-2 border-[#2b2140] bg-[#c4a8f8] p-5 shadow-[4px_4px_0_rgba(43,33,64,0.12)] sm:p-6">
-            <h2 className="text-xl font-black">Printing tips</h2>
+            <div className="mb-3 flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#2b2140] bg-white"><Printer aria-hidden="true" className="h-5 w-5" /></span><h3 className="text-lg font-black leading-tight">Printing tips</h3></div>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[#2b2140]">{printingTips.map((tip, index) => <li key={index}>{tip}</li>)}</ul>
           </div>}
+          </div>
         </section>}
         <FAQ items={faqs.length ? faqs : fallbackFaqs} title="Before you get your crayons" />
         <RelatedColoringPages pages={related} title="More pictures to color" />
