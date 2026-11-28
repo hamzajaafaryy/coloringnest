@@ -122,14 +122,14 @@ export default async function ColoringDetail({ page, printable = false }: { page
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
           <div className="min-w-0 rounded-[2rem] border-2 border-[#2b2140] bg-[#c4a8f8] p-3 shadow-[6px_6px_0_rgba(43,33,64,0.16)] sm:p-5">
-            <figure className="printable-artwork flex min-h-64 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#2b2140] bg-white p-3 shadow-[3px_3px_0_#2b2140] sm:p-5">
-              {imageAssets ? <picture className="block w-full">
+            <figure className="printable-artwork relative mx-auto flex aspect-[3/4] w-full max-w-[min(600px,56.25vh)] min-h-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#2b2140] bg-white p-3 shadow-[3px_3px_0_#2b2140] sm:p-5">
+              {imageAssets ? <picture className="flex h-full w-full items-center justify-center">
                 <source media="print" srcSet={imageAssets.printUrl} />
                 {optimizeLegacy ? <LegacyResponsiveImage src={imageAssets.previewUrl} alt={page.altText || page.title}
                   width={1200} height={1553} quality={85} sizes="(min-width: 1024px) 700px, 100vw"
-                  fetchPriority="high" loading="eager" className="max-h-[65vh] h-auto w-full object-contain" /> :
-                  <img src={imageAssets.previewUrl} srcSet={imageAssets.srcSet} sizes="(min-width: 1024px) 700px, 100vw" width={imageAssets.width} height={imageAssets.height} alt={page.altText || page.title} fetchPriority="high" className="max-h-[65vh] w-full object-contain" />}
-              </picture> : svg ? <div role="img" aria-label={page.altText || page.title} className="flex w-full items-center justify-center [&>svg]:max-h-[65vh] [&>svg]:w-full [&>svg]:object-contain" dangerouslySetInnerHTML={{ __html: svg }} /> : <p className="py-16 text-sm text-[#786b81]">This picture is being prepared. Please choose another coloring page below.</p>}
+                  fetchPriority="high" loading="eager" className="h-full max-h-full w-full object-contain" /> :
+                  <img src={imageAssets.previewUrl} srcSet={imageAssets.srcSet} sizes="(min-width: 1024px) 700px, 100vw" width={imageAssets.width} height={imageAssets.height} alt={page.altText || page.title} fetchPriority="high" className="h-full max-h-full w-full object-contain" />}
+              </picture> : svg ? <div role="img" aria-label={page.altText || page.title} className="flex h-full w-full items-center justify-center [&>svg]:h-full [&>svg]:w-full [&>svg]:object-contain" dangerouslySetInnerHTML={{ __html: svg }} /> : <p className="py-16 text-sm text-[#786b81]">This picture is being prepared. Please choose another coloring page below.</p>}
             </figure>
           </div>
           <aside aria-labelledby="coloring-options-title" className="no-print space-y-5 rounded-[2rem] border-2 border-[#2b2140] bg-[#c9f2dc] p-5 shadow-[6px_6px_0_rgba(43,33,64,0.16)] sm:p-6">
