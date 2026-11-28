@@ -6,7 +6,7 @@ import { constructMetadata, generateBreadcrumbSchema, generateFAQSchema, seriali
 
 export const metadata = constructMetadata({
   title: "Free Name Coloring Page Generator",
-  description: "Create a free personalized name coloring page with bubble letters and cute decorations. Print on A4 or US Letter, download, or color online."
+  description: "Create a free personalized name coloring page with bubble letters and cute decorations. Print on A4 or US Letter, download, or color online.",
   path: "/name-coloring/",
 });
 
