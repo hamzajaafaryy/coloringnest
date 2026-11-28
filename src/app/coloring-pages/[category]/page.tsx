@@ -13,9 +13,28 @@ export async function generateMetadata({ params, searchParams }: Props) {
   if (!category) return constructMetadata({ title: "Category Not Found", noindex: true });
   const page = parsePage((await searchParams).page);
   const listing = await getPublishedCardPage({ categorySlug: category.slug, page });
+  const categorySeo: Record<string, { title: string; description: string }> = {
+    ocean: {
+      title: "Free Ocean & Sea Life Coloring Pages",
+      description: "Explore free ocean coloring pages with dolphins, sea turtles, whales, and coral reefs. Print a favorite sheet or color online.",
+    },
+    dinosaurs: {
+      title: "Free Dinosaur Coloring Pages for Kids",
+      description: "Print free dinosaur coloring pages featuring T-Rex, Triceratops, and long-neck dinosaurs. Choose an easy sheet or color online.",
+    },
+    christmas: {
+      title: "Free Christmas Coloring Pages for Kids",
+      description: "Print free Christmas coloring pages with Santa, reindeer, penguins, and gingerbread. Download a festive sheet or color online.",
+    },
+    food: {
+      title: "Free Food Coloring Pages to Print",
+      description: "Print free food coloring pages with cupcakes, ice cream, fruit, pizza, and cute treats. Download a sheet or color online with kids.",
+    },
+  };
+  const optimized = categorySeo[category.slug];
   const meta = constructMetadata({
-    title: category.seoTitle || category.name,
-    description: category.seoDescription || category.description || undefined,
+    title: optimized?.title || category.seoTitle || category.name,
+    description: optimized?.description || category.seoDescription || category.description || undefined,
     path: `/coloring-pages/${category.slug}/`,
     noindex: category.pageCount === 0,
   });
