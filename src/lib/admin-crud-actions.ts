@@ -114,9 +114,28 @@ async function assertCategoryExists(categoryId: number | null) {
 function validatePublishablePage(categoryId: number | null, formData: FormData, published: boolean) {
   if (!published) return;
   if (categoryId === null) throw new Error("Choose a category before publishing.");
-  if (!text(formData, "description")) throw new Error("Add a useful description before publishing.");
-  if (!text(formData, "altText")) throw new Error("Add descriptive alt text before publishing.");
-  if (!text(formData, "seoDescription")) throw new Error("Add an SEO description before publishing.");
+  const title = text(formData, "title") || "";
+  const description = text(formData, "description") || "";
+  const seoTitle = text(formData, "seoTitle") || "";
+  const seoDescription = text(formData, "seoDescription") || "";
+  const altText = text(formData, "altText") || "";
+  const wordCount = description.split(/\\s+/).filter(Boolean).length;
+  if (!/Coloring Page$/.test(title)) throw new Error("Use a clear page title ending in Coloring Page.");
+  if (wordCount < 200) throw new Error("Add at least 200 words of useful, original page content before publishing.");
+  if (altText.length < 20 || altText.length > 180) throw new Error("Write descriptive image alt text (20–180 characters).");
+  if (seoTitle.length < 35 || seoTitle.length > 65 || !seoTitle.endsWith("| CraftColoring")) throw new Error("SEO title must be 35–65 characters and end with | CraftColoring.");
+  if (seoDescription.length < 140 || seoDescription.length > 160) throw new Error("SEO description must be 140–160 characters.");
+  if ((list(formData, "tags") || []).length < 4) throw new Error("Add at least four relevant tags before publishing.");
+  const requiredSections = [
+    ["Meet your coloring page", Boolean(text(formData, "meetYourColoringPage"))],
+    ["What you'll need", Boolean(sectionLines(formData, "whatYoullNeed")?.length)],
+    ["Fun coloring ideas", Boolean(sectionLines(formData, "funColoringIdeas")?.length)],
+    ["Learning activity", ["learningActivityTitle", "learningActivityDescription", "learningActivityActivity"].every((key) => Boolean(text(formData, key)))],
+    ["Make it your own", ["makeItYourOwnDescription", "makeItYourOwnChallenge"].every((key) => Boolean(text(formData, key)))],
+    ["Printing tips", Boolean(sectionLines(formData, "printingTips")?.length)],
+  ];
+  const missing = requiredSections.filter(([, complete]) => !complete).map(([label]) => label);
+  if (missing.length) throw new Error("Complete these coloring page sections before publishing: " + missing.join(", ") + ".");
   if (!text(formData, "imageUrl") && !text(formData, "svgUrl") && !text(formData, "svgContent")) {
     throw new Error("Upload an image or SVG before publishing.");
   }
