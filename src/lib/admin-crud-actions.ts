@@ -119,7 +119,7 @@ function validatePublishablePage(categoryId: number | null, formData: FormData, 
   const seoTitle = text(formData, "seoTitle") || "";
   const seoDescription = text(formData, "seoDescription") || "";
   const altText = text(formData, "altText") || "";
-  const wordCount = description.split(/\\s+/).filter(Boolean).length;
+  const wordCount = description.split(/\s+/).filter(Boolean).length;
   if (!/Coloring Page$/.test(title)) throw new Error("Use a clear page title ending in Coloring Page.");
   if (wordCount < 200) throw new Error("Add at least 200 words of useful, original page content before publishing.");
   if (altText.length < 20 || altText.length > 180) throw new Error("Write descriptive image alt text (20–180 characters).");
