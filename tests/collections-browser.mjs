@@ -87,7 +87,15 @@ try{
  console.log('PASS: crawlable article links, headings, lists, safe JSON-LD/HTML, article preview image, drafts, sitemap, artwork and category Schema');
  await page.goto(origin+'/admin/coloring-pages/1');assert.ok(page.url().includes('/admin/login'));
  const credentialVersion=createHmac('sha256','fixture-secret').update('fixture: fixture').digest('hex');const payload=Buffer.from(JSON.stringify({username:'fixture',credentialVersion,exp:Date.now()+600000})).toString('base64url');const signature=createHmac('sha256','fixture-secret').update(payload).digest('hex');await context.addCookies([{name:'craftcoloring_admin',value:`${payload}.${signature}`,domain:'localhost',path:'/'}]);
- await page.goto(origin+'/admin/coloring-pages/1');await page.getByRole('heading',{name:'Collection sheets',exact:true}).waitFor();assert.equal(await page.locator('fieldset').count(),2);
+ await page.goto(origin+'/admin/coloring-pages/1');await page.getByRole('heading',{name:'Collection sheets',exact:true}).waitFor();
+ // Keep the already-published fixture valid under the current editorial publish rules.
+ await page.getByLabel('Title',{exact:true}).fill('Cute Animal Coloring Page');
+ await page.getByLabel('Description',{exact:true}).fill(Array(40).fill('This friendly animal coloring collection gives children a simple picture to enjoy with crayons and colored pencils.').join(' '));
+ await page.getByLabel('Alt text',{exact:true}).fill('A cute animal coloring collection with simple printable line art for children.');
+ await page.getByLabel('SEO title',{exact:true}).fill('Cute Animal Coloring Page | CraftColoring');
+ await page.getByLabel('SEO description',{exact:true}).fill('Print a friendly animal coloring collection with simple shapes and cheerful details. Explore the pages, choose your colors, and enjoy a creative activity.');
+ await page.getByLabel('Tags',{exact:true}).fill('animals, cute animals, printable, kids coloring');
+ assert.equal(await page.locator('fieldset').count(),2);
  const trusted=origin+'/storage/v1/object/public/coloring-pages/images/test.png';await page.route('**/api/admin/upload',route=>route.fulfill({json:{url:trusted,size:100,width:850,height:1100}}));
  for(const field of await page.locator('fieldset').all())await field.getByLabel('Printable image',{exact:true}).setInputFiles({name:'test.png',mimeType:'image/png',buffer:await readFile(root+'/public/collection-test/cat.png')});
  await page.getByLabel('Meet your coloring page',{exact:true}).fill('A friendly cat meets a tiny crown.');
