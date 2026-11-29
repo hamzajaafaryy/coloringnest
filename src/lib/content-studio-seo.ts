@@ -11,7 +11,7 @@ export const SEO_RULES = [
   { key: "title", label: "Page title", min: 35, max: 75, unit: "chars" },
   { key: "slug", label: "URL slug", min: 15, max: 85, unit: "chars" },
   { key: "seoTitle", label: "SEO title", min: 45, max: 60, unit: "chars" },
-  { key: "seoDescription", label: "Meta description / card summary", min: 140, max: 160, unit: "chars" },
+  { key: "seoDescription", label: "Meta description / card summary", min: 120, max: 155, unit: "chars" },
   { key: "description", label: "Article", min: 250, max: 350, unit: "words" },
   { key: "primaryKeyword", label: "Primary search phrase", min: 3, max: 7, unit: "words" },
   { key: "keywords", label: "Related search phrases", min: 4, max: 6, unit: "items" },

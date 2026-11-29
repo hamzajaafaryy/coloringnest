@@ -272,6 +272,15 @@ select {
   outline-offset: 4px;
 }
 
+.cc-kids-word {
+  display: inline-block;
+  white-space: nowrap;
+  background: linear-gradient(90deg, #ff5d73 0%, #f38b20 25%, #28b77a 50%, #8b5cf6 75%, #ff7ab8 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
 .cc-letter {
   display: inline-block;
   transition: transform .18s ease;

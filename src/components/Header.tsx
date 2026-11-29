@@ -12,6 +12,7 @@ const navLinks = [
   { href: "/coloring-pages/", label: "Coloring Pages" },
   { href: "/printable-coloring-pages/", label: "Printables" },
   { href: "/name-coloring/", label: "Name Coloring" },
+  { href: "/coloring-pages/food/", label: "Food & Sweet Treats" },
   { href: "/blog/", label: "Coloring Tips" },
 ];
 

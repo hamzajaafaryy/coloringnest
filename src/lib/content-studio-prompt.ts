@@ -20,11 +20,11 @@ EXACT JSON FIELDS
 - title: 35–75 characters. A clear descriptive H1 ending exactly in "${sheets.length ? "Coloring Pages" : "Coloring Page"}". Avoid redundant wording such as "Coloring Page Coloring Page".
 - slug: 15–85 characters; descriptive lowercase ASCII words joined by hyphens. No date, random suffix, domain, leading slash, or extension.
 - seoTitle: 45–60 characters including spaces and the suffix " | CraftColoring". Clear, unique and faithful to the image; put the subject first. Do not append the brand twice.
-- seoDescription: 140–160 characters. One natural, useful summary mentioning the subject and a reason to print or color it. This is also the card summary. Avoid clickbait and keyword lists.
+- seoDescription: 120–155 characters. One natural, useful summary mentioning the subject and a reason to print or color it. This is also the card summary. Avoid clickbait and keyword lists.
 - description: 250–350 words total as plain text in 3–4 short paragraphs separated by escaped \\n\\n within the JSON string. Opening: identify the exact picture and what is visible. Next: concrete outline/detail observations and 2–3 optional color ideas, clearly suggestions, not claimed existing colors. Next: practical supplies or an activity that fits this drawing's complexity. End: a brief, accurate print/download instruction using the actual feature names above. Avoid repeating the title in every paragraph, generic introductions, invented credentials, filler or exaggerated developmental benefits.
 - primaryKeyword: the selected 3–7 word phrase.
 - keywords: array of 4–6 distinct related search phrases.
-- altText: 20–180 characters. One concise literal description of the visible picture for someone who cannot see it. Do not stuff keywords, repeat the site name, or add promotional language.
+- altText: 20–180 characters. One concise literal description of the visible picture for someone who cannot see it. Do not stuff keywords, repeat the site name, or add promotional language. Keep alt text literal and distinct from the action-oriented meta description.
 - category: exactly ONE value from ${STUDIO_CATEGORIES.join(", ")}.
 - tags: array of 4–6 short distinct topic labels; no hashtags or near-duplicates.
 - ageRange: a short suggested range based on line/detail complexity, e.g. "Suggested ages 4–8". This is guidance, not tested suitability.

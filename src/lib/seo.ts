@@ -10,7 +10,7 @@ export const SITE_CONFIG = {
   name: "CraftColoring",
   tagline: "Free Online Coloring Pages for Kids and Adults",
   domain: SITE_ROOT,
-  defaultTitle: "Free Coloring Pages for Kids & Adults | CraftColoring",
+  defaultTitle: "Free Coloring Pages for Kids | CraftColoring",
   defaultDescription:
     "Find free coloring pages for kids. Browse simple pictures, print them at home, and enjoy a little art time with crayons or pencils.",
   ogImage: `${SITE_ROOT}/opengraph-image`,
@@ -45,10 +45,18 @@ export function constructMetadata({
   type = "website",
 }: MetadataParams = {}): Metadata {
   const cleanTitle = title?.replace(/(?:\s*\|\s*(?:ColoringNest|ColoringCraft|CraftColoring))+\s*$/gi, "").trim();
+  const brandSuffix = ` | ${SITE_CONFIG.name}`;
+  const fitText = (value: string, max: number) => {
+    if (value.length <= max) return value;
+    const clipped = value.slice(0, max + 1);
+    const boundary = clipped.lastIndexOf(" ");
+    return (boundary > max * 0.65 ? clipped.slice(0, boundary) : value.slice(0, max))
+      .replace(/[|,;:–—-]+$/g, "").trim();
+  };
   const metaTitle = cleanTitle
-    ? `${cleanTitle} | ${SITE_CONFIG.name}`
-    : SITE_CONFIG.defaultTitle;
-  const metaDescription = description || SITE_CONFIG.defaultDescription;
+    ? `${fitText(cleanTitle, 60 - brandSuffix.length)}${brandSuffix}`
+    : fitText(SITE_CONFIG.defaultTitle, 60);
+  const metaDescription = fitText(description || SITE_CONFIG.defaultDescription, 155);
   // Keep one preferred URL when a printable route mirrors a coloring page.
   const canonical = buildCanonicalUrl(canonicalPath ?? path);
   const imageAssets = image ? getColoringImageAssets(image) : null;

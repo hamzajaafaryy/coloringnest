@@ -28,9 +28,9 @@ import { getPublishedCardPage } from "@/db/page-cards";
 export const dynamic = "force-dynamic";
 
 export const metadata = constructMetadata({
-  title: "Free Coloring Pages for Kids to Print | CraftColoring",
+  title: "Free Printable Coloring Pages for Kids | CraftColoring",
   description:
-    "Find free coloring pages for kids, from cute animals to make-believe worlds. Choose a picture, print it at home, and enjoy an easy creative break.",
+    "Download free printable coloring pages for kids in PDF or PNG, or color online. Explore fun pictures for toddlers, preschoolers, and older children.",
   path: "/",
 });
 
@@ -88,11 +88,19 @@ export default async function HomePage() {
 
   const pages = allPages.filter((page) => page.slug && page.categorySlug);
   const categories = allCategories.filter((category) => category.slug);
-  const featuredCategories = categories.filter((category) => category.pageCount > 0).slice(0, 8);
+  const availableCategories = categories.filter((category) => category.pageCount > 0);
+  const foodCategory = availableCategories.find((category) => category.slug === "food");
+  const featuredCategories = [
+    ...availableCategories.filter((category) => category.slug !== "food").slice(0, foodCategory ? 7 : 8),
+    ...(foodCategory ? [foodCategory] : []),
+  ];
   const newestPages = [...pages]
     .sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0))
     .slice(0, 8);
-  const quickThemes = categories.filter((category) => category.pageCount > 0).slice(0, 10);
+  const quickThemes = [
+    ...availableCategories.filter((category) => category.slug !== "food").slice(0, foodCategory ? 9 : 10),
+    ...(foodCategory ? [foodCategory] : []),
+  ];
 
   const heroPage = pages.find((page) => Boolean(page.imageUrl));
   const heroCategory = categories.find((category) => Boolean(category.imageUrl));
@@ -121,16 +129,13 @@ export default async function HomePage() {
             </div>
             <h1 className="max-w-2xl text-[clamp(2.7rem,5.6vw,5.25rem)] font-black leading-[1.06] tracking-[-0.055em] text-[#2c2045]">
               Free coloring pages for{" "}
-              <span className="inline-block whitespace-nowrap" aria-label="kids!">
-                <span className="cc-letter cc-letter-red" aria-hidden="true">k</span>
-                <span className="cc-letter cc-letter-orange" aria-hidden="true">i</span>
-                <span className="cc-letter cc-letter-green" aria-hidden="true">d</span>
-                <span className="cc-letter cc-letter-purple" aria-hidden="true">s</span>
-                <span className="cc-letter cc-letter-pink" aria-hidden="true">!</span>
-              </span>
+              <span className="cc-kids-word">kids!</span>
             </h1>
             <p className="mt-8 max-w-[35rem] text-base leading-8 text-[#625973] sm:text-lg">
               Cute animals, magical friends, and so much more. Pick a picture, print it at home, and grab your crayons!
+            </p>
+            <p className="mt-3 max-w-[37rem] text-sm leading-7 text-[#70647c]">
+              Browse free printable coloring pages for kids, with PDF and PNG downloads on many designs. Explore activities for toddlers, preschoolers, and older children, or use our online coloring tools to color right in your browser.
             </p>
 
             <div className="relative z-30 mt-7 max-w-xl rounded-[1.4rem] bg-white p-2 shadow-[0_15px_42px_rgba(73,51,97,0.12)] ring-1 ring-[#eadff3]">

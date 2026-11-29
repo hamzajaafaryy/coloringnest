@@ -5,8 +5,8 @@ import NameColoringStudio from "@/components/name-coloring/NameColoringStudio";
 import { constructMetadata, generateBreadcrumbSchema, generateFAQSchema, serializeJsonLd } from "@/lib/seo";
 
 export const metadata = constructMetadata({
-  title: "Name Coloring Page Generator",
-  description: "Create a free name coloring page with bubble letters, butterflies, flowers, space or dinosaurs. Print, download PNG or SVG, or color your name online.",
+  title: "Free Name Coloring Page Generator",
+  description: "Create a free personalized name coloring page with bubble letters and cute decorations. Print on A4 or US Letter, download, or color online.",
   path: "/name-coloring/",
 });
 
