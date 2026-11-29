@@ -1,4 +1,4 @@
-export const STUDIO_CATEGORIES = ["Animal", "Christmas", "Adults", "Dinosaur", "Easter", "Fantasy & Fairy Tales", "Flower & Garden", "Food & Sweet Treat", "Halloween", "Holiday & Season", "Kindergarten", "Mandala", "Nature & Landscape", "Ocean & Sea Life", "Outer Space", "Preschool & Toddler", "Princess", "Sports", "Unicorn", "Vehicle & Car"];
+export const STUDIO_CATEGORIES = ["Animal", "Anime", "Christmas", "Adults", "Dinosaur", "Easter", "Fantasy & Fairy Tales", "Flower & Garden", "Food & Sweet Treat", "Halloween", "Holiday & Season", "Kindergarten", "Mandala", "Nature & Landscape", "Ocean & Sea Life", "Outer Space", "Preschool & Toddler", "Princess", "Sports", "Unicorn", "Vehicle & Car"];
 
 export interface StudioSeo {
   title: string; slug: string; seoTitle: string; seoDescription: string;
