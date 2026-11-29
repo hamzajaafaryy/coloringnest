@@ -36,6 +36,23 @@ export default async function NewColoringPage() {
         <CollectionSheetsField />
 
         <TextArea label="Description" name="description" rows={5} placeholder="Write useful, original page content for visitors and search engines." />
+        <section className="space-y-5 rounded-2xl border-2 border-violet-200 bg-violet-50/60 p-5">
+          <div><h2 className="text-lg font-black text-violet-950">✨ Coloring page guide</h2><p className="mt-1 text-sm text-violet-800">Complete all six helpful sections before publishing.</p></div>
+          <TextArea label="Meet your coloring page" name="meetYourColoringPage" rows={3} placeholder="Describe the actual picture and its visible details." />
+          <TextArea label="What you’ll need — one material per line" name="whatYoullNeed" rows={3} placeholder={"Crayons\nColored pencils\nWashable markers"} />
+          <TextArea label="Fun coloring ideas — one idea per line" name="funColoringIdeas" rows={4} placeholder={"Try a bright rainbow palette.\nAdd a colorful background."} />
+          <div className="grid gap-4 md:grid-cols-2">
+            <TextArea label="Learning activity title" name="learningActivityTitle" rows={2} />
+            <TextArea label="Learning activity description" name="learningActivityDescription" rows={3} />
+            <TextArea label="Learning activity — Try it" name="learningActivityActivity" rows={3} />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <TextArea label="Make it your own — description" name="makeItYourOwnDescription" rows={3} />
+            <TextArea label="Make it your own — challenge" name="makeItYourOwnChallenge" rows={3} />
+          </div>
+          <TextArea label="Printing tips — one tip per line" name="printingTips" rows={4} placeholder={"Choose Fit to Page in print settings.\nCheck the paper size before printing."} />
+        </section>
+
         <TextArea label="SVG content" name="svgContent" rows={8} placeholder="Optional inline SVG markup when the editor needs it." />
 
         <section className="grid gap-5 md:grid-cols-3">
