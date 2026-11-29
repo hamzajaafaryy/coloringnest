@@ -16,6 +16,8 @@ The idempotent transaction adds `coloring_pages.updated_at`, the `coloring_sheet
 
 Deploy only after migration succeeds. Old application versions remain compatible with the additive migration, so rolling back code does not require dropping the new table.
 
+Coloring page guide sections have a separate required migration. Before deploying code that reads those fields, run `node scripts/migrate-coloring-page-sections.mjs` with the target database's `DATABASE_URL` configured. It reads `.env.local` for local runs and applies `migrations/20261128_coloring_page_sections.sql`, adding the six guide-content columns to `coloring_pages`. The migration is additive and idempotent. Apply it manually to the production database before deploying; Vercel builds do not run database migrations.
+
 ## Search behavior
 
 - Metadata is resolved before streaming, and the root loading boundary is replaced with a reusable loading component so missing posts return an actual HTTP 404 instead of a streamed 200 error page.
