@@ -223,11 +223,10 @@ export async function POST(request: Request) {
     } else {
       try {
         ({ files, warning } = await prepareImage(originalBytes, profile));
-      } catch {
-        return NextResponse.json(
-          { error: "Could not read this image. Use a still PNG, JPG, or WebP with no more than 40 million pixels." },
-          { status: 400 }
-        );
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Image processing failed.";
+        console.error("Image processing rejected upload:", error);
+        return NextResponse.json({ error: message }, { status: 400 });
       }
     }
     if (files.some(asset => asset.data.byteLength > MAX_STORED_BYTES)) {
