@@ -85,6 +85,20 @@ test('unknown categories and unsupported difficulty cannot pass publication chec
   assert.ok(result.issues.some(issue => issue.includes('Difficulty')));
 });
 
+test('approved category display labels and aliases are accepted', () => {
+  for (const category of [
+    'Animal Coloring Pages',
+    'Animals',
+    'Dinosaur Coloring Pages',
+    'Dinosaurs',
+    'Food & Sweet Treat Coloring Pages',
+    'Anime Coloring Pages',
+  ]) {
+    const result = validateStudioSeo({ ...valid(), category });
+    assert.ok(!result.issues.some(issue => issue.includes('approved category')), category);
+  }
+});
+
 test('trimmed inputs and array duplicates are validated consistently on client and server', () => {
   const data = valid();
   data.title = `  ${data.title}  `;
