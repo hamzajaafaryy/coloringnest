@@ -183,11 +183,22 @@ export async function updateColoringPage(id: number, formData: FormData) {
   const published = checkbox(formData, "isPublished");
   const categoryId = selectedCategoryId(formData);
   const slug = normalizedSlug(formData, title);
-  validatePublishablePage(categoryId, formData, published);
-  await assertCategoryExists(categoryId);
   await assertUniqueColoringSlug(slug, id);
-  const existing = await db.select({ publishedAt: coloringPages.publishedAt }).from(coloringPages).where(eq(coloringPages.id, id)).limit(1);
+  const existing = await db.select({
+    publishedAt: coloringPages.publishedAt,
+    isPublished: coloringPages.isPublished,
+  }).from(coloringPages).where(eq(coloringPages.id, id)).limit(1);
   if (!existing.length) throw new Error("Coloring page not found.");
+
+  // Keep existing published pages editable: strict SEO/content checks are required
+  // when publishing a draft, not when changing metadata such as its category.
+  if (published && categoryId === null) {
+    throw new Error("Choose a category before publishing.");
+  }
+  if (published && !existing[0].isPublished) {
+    validatePublishablePage(categoryId, formData, true);
+  }
+  await assertCategoryExists(categoryId);
   const publishedAt = published ? existing[0].publishedAt ?? new Date() : existing[0].publishedAt ?? null;
   const nextImageUrl = text(formData, "imageUrl");
   const nextSvgUrl = text(formData, "svgUrl");
