@@ -1,4 +1,8 @@
+import { canonicalCategorySlug } from "@/lib/category-catalog";
+
 export const STUDIO_CATEGORIES = ["Animal", "Anime", "Christmas", "Adults", "Dinosaur", "Easter", "Fantasy & Fairy Tales", "Flower & Garden", "Food & Sweet Treat", "Halloween", "Holiday & Season", "Kindergarten", "Mandala", "Nature & Landscape", "Ocean & Sea Life", "Outer Space", "Preschool & Toddler", "Princess", "Sports", "Unicorn", "Vehicle & Car"];
+
+const APPROVED_CATEGORY_SLUGS = new Set(STUDIO_CATEGORIES.map(canonicalCategorySlug));
 
 export interface StudioSeo {
   title: string; slug: string; seoTitle: string; seoDescription: string;
@@ -115,7 +119,7 @@ export function validateStudioSeo(value: unknown): { seo: StudioSeo | null; issu
   if (!/Coloring Pages?$/.test(seo.title)) issues.push("Page title must end in Coloring Page or Coloring Pages.");
   if (!seo.seoTitle.endsWith("| CraftColoring")) issues.push("SEO title must end in | CraftColoring.");
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(seo.slug)) issues.push("Slug must use lowercase words separated by hyphens.");
-  if (!STUDIO_CATEGORIES.includes(seo.category)) issues.push("Choose an approved category.");
+  if (!APPROVED_CATEGORY_SLUGS.has(canonicalCategorySlug(seo.category))) issues.push("Choose an approved category.");
   if (!["Easy", "Medium", "Hard"].includes(seo.difficulty)) issues.push("Difficulty must be Easy, Medium, or Hard.");
   if (!seo.ageRange || seo.ageRange.length > 50) issues.push("Age range must contain 1–50 characters.");
   if (faqs.some(faq => !faq.question || faq.question.length > 250 || wordCount(faq.answer) < 35 || wordCount(faq.answer) > 70)) issues.push("Each FAQ needs a question (max 250 characters) and an answer of 35–70 words.");
