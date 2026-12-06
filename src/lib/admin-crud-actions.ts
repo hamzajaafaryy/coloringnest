@@ -148,13 +148,18 @@ function validatePublishableBlogPost(formData: FormData, published: boolean) {
   const content = text(formData, "content");
   const seoDescription = text(formData, "seoDescription");
   const featuredImage = text(formData, "featuredImage");
+  const featuredImageAlt = text(formData, "featuredImageAlt");
   const focusKeyword = text(formData, "focusKeyword");
   if (!excerpt || excerpt.length < 40) throw new Error("Add a useful article excerpt (at least 40 characters) before publishing.");
   if (!content || content.length < 500) throw new Error("Add the full article content (at least 500 characters) before publishing.");
   if (!/^##\s+.+/m.test(content)) throw new Error("Add at least one clear H2 section heading before publishing.");
   if (!featuredImage) throw new Error("Add a featured image before publishing this article.");
+  if (!featuredImageAlt) throw new Error("Add descriptive ALT text for the featured image before publishing.");
   if (!focusKeyword) throw new Error("Add the primary focus keyword before publishing.");
   if (!seoDescription || seoDescription.length < 80) throw new Error("Add an SEO description (at least 80 characters) before publishing.");
+  if (seoDescription.length > 160) throw new Error("Keep the SEO description within 160 characters.");
+  const seoTitle = text(formData, "seoTitle");
+  if (seoTitle && seoTitle.length > 70) throw new Error("Keep the SEO title within 70 characters.");
 }
 
 function blogFaqs(formData: FormData) {
