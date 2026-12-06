@@ -40,7 +40,7 @@ test('HTML and fenced examples remain text, including unclosed fences', () => {
 });
 
 test('inline article images, quotes and separators become safe display blocks', () => {
-  assert.deepEqual(parseArticleContent('![Toddler coloring a sun](https://cdn.example.com/sun.webp)\\n\\n> Keep it playful\\n\\n---'), [
+  assert.deepEqual(parseArticleContent(`![Toddler coloring a sun](https://cdn.example.com/sun.webp)\n\n> Keep it playful\n\n---`), [
     { type: 'image', alt: 'Toddler coloring a sun', src: 'https://cdn.example.com/sun.webp' },
     { type: 'quote', text: 'Keep it playful' },
     { type: 'divider' },
