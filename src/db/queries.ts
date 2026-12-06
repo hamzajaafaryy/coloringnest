@@ -537,6 +537,7 @@ export async function getBlogPostBySlugFromDb(
       category: blogPosts.category,
       readTime: blogPosts.readTime,
       featuredImage: blogPosts.featuredImage,
+      featuredImageAlt: blogPosts.featuredImageAlt,
       seoTitle: blogPosts.seoTitle,
       seoDescription: blogPosts.seoDescription,
       focusKeyword: blogPosts.focusKeyword,
