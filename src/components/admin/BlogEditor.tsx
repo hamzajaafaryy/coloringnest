@@ -33,6 +33,9 @@ export default function BlogEditor({ action, post }: Props) {
   const [secondaryKeywords, setSecondaryKeywords] = useState((post?.secondaryKeywords ?? []).join(", "));
   const [excerpt, setExcerpt] = useState(post?.excerpt ?? "");
   const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
+  const [jsonInput, setJsonInput] = useState("");
+  const [jsonMessage, setJsonMessage] = useState("");
+  const [jsonError, setJsonError] = useState("");
   const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
   const headings = useMemo(() => content.split("\n").filter(line => /^#{2,3}\s/.test(line)), [content]);
   const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -51,8 +54,88 @@ export default function BlogEditor({ action, post }: Props) {
   }
   const faqCount = faqText.split("\n").filter(line => line.includes("|")).length;
   const autoSeoTitle = title ? (title.length <= 60 ? title : title.slice(0, 57).trimEnd() + "...") : "";
+  function applyBlogJson() {
+    setJsonError(""); setJsonMessage("");
+    try {
+      const data = JSON.parse(jsonInput);
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("JSON must contain one article object.");
+      const requiredText = (value: unknown, label: string) => {
+        if (typeof value !== "string" || !value.trim()) throw new Error(`Missing required field: ${label}`);
+        return value.trim();
+      };
+      const articleTitle = requiredText(data.title, "title");
+      if (!Array.isArray(data.sections) || data.sections.length === 0) throw new Error("Add at least one section in sections[].");
+      const sectionMarkdown = data.sections.map((section: any, index: number) => {
+        if (!section || typeof section !== "object" || Array.isArray(section)) throw new Error(`Section ${index + 1} must be an object.`);
+        const heading = requiredText(section.heading, `sections[${index}].heading`);
+        if (!Array.isArray(section.content)) throw new Error(`Section "${heading}" needs a content array.`);
+        const blocks = section.content.map((block: any, blockIndex: number) => {
+          if (!block || typeof block !== "object") throw new Error(`Invalid block in section "${heading}" (#${blockIndex + 1}).`);
+          if (block.type === "paragraph") return requiredText(block.text, "paragraph.text");
+          if (block.type === "heading") {
+            const level = Number(block.level ?? 3);
+            if (level !== 2 && level !== 3) throw new Error("Section headings must use level 2 or 3.");
+            return `${"#".repeat(level)} ${requiredText(block.text, "heading.text")}`;
+          }
+          if (block.type === "list") {
+            if (!Array.isArray(block.items) || !block.items.length || block.items.some((item: unknown) => typeof item !== "string" || !item.trim())) throw new Error("List blocks need non-empty string items.");
+            return block.items.map((item: string, itemIndex: number) => block.ordered ? `${itemIndex + 1}. ${item.trim()}` : `- ${item.trim()}`).join("\\n");
+          }
+          if (block.type === "quote") return `> ${requiredText(block.text, "quote.text")}`;
+          if (block.type === "divider") return "---";
+          if (block.type === "image_placeholder") return `[IMAGE PLACEHOLDER — Add image manually: ${requiredText(block.alt, "image_placeholder.alt")}]`;
+          throw new Error(`Unsupported block type in "${heading}": ${String(block.type)}. Use paragraph, heading, list, quote, divider, or image_placeholder.`);
+        });
+        return `## ${heading}\\n\\n${blocks.join("\\n\\n")}`;
+      }).join("\\n\\n");
+      const seo = data.seo && typeof data.seo === "object" ? data.seo : {};
+      const faqRows = Array.isArray(data.faqs) ? data.faqs : [];
+      if (faqRows.some((faq: any) => !faq || typeof faq.question !== "string" || !faq.question.trim() || typeof faq.answer !== "string" || !faq.answer.trim())) throw new Error("Each FAQ needs a question and an answer.");
+      if (data.tags !== undefined && (!Array.isArray(data.tags) || data.tags.some((tag: unknown) => typeof tag !== "string"))) throw new Error("tags must be an array of strings.");
+      if (seo.secondaryKeywords !== undefined && (!Array.isArray(seo.secondaryKeywords) || seo.secondaryKeywords.some((word: unknown) => typeof word !== "string"))) throw new Error("seo.secondaryKeywords must be an array of strings.");
+      setTitle(articleTitle);
+      const nextSlug = typeof data.slug === "string" && data.slug.trim() ? slugify(data.slug) : slugify(articleTitle);
+      setSlug(nextSlug); setSlugTouched(true);
+      setContent(sectionMarkdown);
+      setExcerpt(typeof data.excerpt === "string" ? data.excerpt : "");
+      setSeoTitle(typeof seo.title === "string" ? seo.title : "");
+      setSeoDescription(typeof seo.description === "string" ? seo.description : "");
+      setFocusKeyword(typeof seo.focusKeyword === "string" ? seo.focusKeyword : "");
+      setSecondaryKeywords(Array.isArray(seo.secondaryKeywords) ? seo.secondaryKeywords.join(", ") : "");
+      setFaqText(faqRows.map((faq: any) => `${faq.question.trim()} | ${faq.answer.trim()}`).join("\\n"));
+      const setField = (name: string, value: string) => {
+        const field = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`);
+        if (field) { field.value = value; field.dispatchEvent(new Event("input", { bubbles: true })); field.dispatchEvent(new Event("change", { bubbles: true })); }
+      };
+      setField("author", typeof data.author === "string" ? data.author : "CraftColoring Team");
+      setField("category", typeof data.category === "string" ? data.category : "");
+      setField("readTime", typeof data.readTime === "string" ? data.readTime : `${Math.max(1, Math.ceil(sectionMarkdown.split(/\\s+/).filter(Boolean).length / 220))} min read`);
+      setField("tags", Array.isArray(data.tags) ? data.tags.join(", ") : "");
+      setField("canonicalUrl", typeof seo.canonicalUrl === "string" ? seo.canonicalUrl : "");
+      setField("ogTitle", typeof seo.ogTitle === "string" ? seo.ogTitle : "");
+      setField("ogDescription", typeof seo.ogDescription === "string" ? seo.ogDescription : "");
+      const noIndex = document.querySelector<HTMLInputElement>('[name="noIndex"]');
+      if (noIndex) noIndex.checked = seo.noIndex === true;
+      setJsonMessage(`Imported ${data.sections.length} sections and ${faqRows.length} FAQs. Add your images manually in the image fields and article body, then review before saving.`);
+      setActiveTab("write");
+    } catch (error) {
+      setJsonError(error instanceof Error ? error.message : "Could not import this JSON.");
+    }
+  }
+  const blogMasterPrompt = `You are an expert editorial writer for CraftColoring, a website offering printable coloring pages and creative activities. Create one complete, original, helpful blog article in clear natural American English. Return ONLY one valid JSON object, with no Markdown fences or commentary. Do not invent research, statistics, expert quotes, product features, or unsupported claims. Use accurate, practical information and avoid keyword stuffing. Organize the article into meaningful sections. Every section must contain structured content blocks. Do NOT generate image URLs, image filenames, featured images, OG images, or image markdown URLs. Where an image would genuinely help, add an image_placeholder block with descriptive alt text so the site editor can upload and place the image manually. Required shape: { "title": "Article H1", "slug": "lowercase-url-slug", "author": "CraftColoring Team", "category": "Relevant blog category", "excerpt": "120-180 character summary", "readTime": "5 min read", "tags": ["tag one", "tag two"], "sections": [ { "id": "intro", "heading": "Introduction", "content": [ { "type": "paragraph", "text": "..." } ] }, { "id": "section-two", "heading": "Useful section heading", "content": [ { "type": "paragraph", "text": "..." }, { "type": "heading", "level": 3, "text": "Subheading" }, { "type": "list", "ordered": false, "items": ["...", "..."] }, { "type": "quote", "text": "..." }, { "type": "image_placeholder", "alt": "Describe the exact image to add manually" }, { "type": "divider" } ] } ], "seo": { "title": "SEO title under 60 characters", "description": "Compelling meta description around 140-160 characters", "focusKeyword": "primary keyword", "secondaryKeywords": ["related keyword", "question keyword"], "canonicalUrl": "", "ogTitle": "", "ogDescription": "", "noIndex": false }, "faqs": [ { "question": "Useful reader question?", "answer": "Accurate concise answer." } ] }. Use only these content block types: paragraph, heading (level 2 or 3), list (ordered boolean and items array), quote, divider, image_placeholder (alt). Include 5-8 substantial sections, a helpful introduction and conclusion, and 3-5 genuinely useful FAQs. Keep all article text in the sections array. Never include image URLs because all images are added manually in the admin editor.`;
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} className="space-y-6">\n      <section className={panelClass}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-violet-600">00 · JSON article import</p><h2 className="mt-1 text-xl font-black text-slate-900">Build the whole article from one JSON</h2><p className="mt-1 text-sm text-slate-500">Like Coloring Pages Content Studio: generate one structured JSON object, validate it, then import all sections and SEO fields at once.</p></div><button type="button" onClick={() => { void navigator.clipboard.writeText(blogMasterPrompt).then(() => setJsonMessage("Blog master prompt copied.")).catch(() => setJsonMessage("Clipboard unavailable — copy the prompt from the details below.")); }} className="rounded-xl bg-violet-100 px-4 py-2.5 text-sm font-bold text-violet-800">Copy Blog Master Prompt</button></div>
+        <details className="mb-4"><summary className="cursor-pointer text-sm font-bold text-violet-700">View / copy the complete blog JSON prompt</summary><textarea readOnly aria-label="Blog JSON master prompt" value={blogMasterPrompt} rows={12} className={inputClass+" mt-3 font-mono text-xs"}/></details>
+        <label className="block text-sm font-bold text-slate-700">Upload JSON file<input type="file" accept=".json,application/json" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>1024*1024){setJsonError("JSON file must be 1 MB or smaller.");return;}try{setJsonInput(await file.text());setJsonError("");setJsonMessage("JSON loaded. Click Import JSON to validate and fill the editor.");}catch{setJsonError("Could not read this JSON file. Paste its contents instead.");}}} className="mt-2 block w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"/></label>
+        <label className="mt-4 block text-sm font-bold text-slate-700">Paste article JSON<textarea value={jsonInput} onChange={e=>{setJsonInput(e.target.value);setJsonError("");setJsonMessage("");}} rows={12} spellCheck={false} placeholder='Paste one complete JSON object here…' className={inputClass+" mt-2 font-mono text-xs"}/></label>
+        {jsonError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800">{jsonError}</p>}
+        {jsonMessage && <p role="status" className="mt-3 rounded-xl bg-violet-50 p-3 text-sm font-semibold text-violet-900">{jsonMessage}</p>}
+        <button type="button" onClick={applyBlogJson} disabled={!jsonInput.trim()} className="mt-3 rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white hover:bg-violet-700 disabled:opacity-40">Validate & Import JSON</button>
+        <p className="mt-3 text-xs leading-5 text-slate-500">Images are deliberately excluded from JSON. The import creates visible [IMAGE PLACEHOLDER] markers where needed; upload and insert each image manually. Featured and social images remain manual too. Import never publishes automatically.</p>
+      </section>
+
+
       <section className={panelClass}>
         <div className="mb-5 flex items-center justify-between gap-3">
           <div><p className="text-xs font-bold uppercase tracking-[.16em] text-violet-600">01 · Article basics</p><h2 className="mt-1 text-xl font-black text-slate-900">Give your article a strong start</h2></div>
