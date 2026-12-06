@@ -5,7 +5,7 @@ import { ImageUploadField } from "@/components/admin/ImageUploadField";
 
 type ExistingPost = {
   title?: string | null; slug?: string | null; author?: string | null; category?: string | null;
-  readTime?: string | null; featuredImage?: string | null; excerpt?: string | null; content?: string | null;
+  readTime?: string | null; featuredImage?: string | null; featuredImageAlt?: string | null; excerpt?: string | null; content?: string | null;
   tags?: string[] | null; seoTitle?: string | null; seoDescription?: string | null;
   focusKeyword?: string | null; secondaryKeywords?: string[] | null; canonicalUrl?: string | null;
   ogTitle?: string | null; ogDescription?: string | null; ogImage?: string | null;
@@ -71,7 +71,7 @@ export default function BlogEditor({ action, post }: Props) {
       <section className={panelClass}>
         <div className="mb-5"><p className="text-xs font-bold uppercase tracking-[.16em] text-violet-600">02 · Images & visual storytelling</p><h2 className="mt-1 text-xl font-black text-slate-900">Choose the images readers will see</h2></div>
         <div className="grid gap-6 md:grid-cols-2">
-          <div><ImageUploadField label="Featured / hero image" name="featuredImage" slugField="slug" defaultValue={featuredImage} onUploaded={setFeaturedImage}/><p className="mt-2 text-xs text-slate-500">Used on the blog card, article hero, and default social preview. Use a relevant, original image.</p></div>
+          <div><ImageUploadField label="Featured / hero image" name="featuredImage" slugField="slug" defaultValue={featuredImage} onUploaded={setFeaturedImage}/><label className="mt-3 block"><span className={labelClass}>Featured image ALT text</span><input className={inputClass} name="featuredImageAlt" defaultValue={post?.featuredImageAlt ?? ""} placeholder="Describe what the image shows"/></label><p className="mt-2 text-xs text-slate-500">Used on the blog card, article hero, and default social preview. Describe the image naturally for accessibility and image SEO.</p></div>
           <div><ImageUploadField label="Social sharing image (optional)" name="ogImage" slugField="slug" defaultValue={ogImage} onUploaded={setOgImage}/><p className="mt-2 text-xs text-slate-500">Leave empty to use the featured image. A 1200 × 630 image is recommended for link previews.</p></div>
         </div>
       </section>
