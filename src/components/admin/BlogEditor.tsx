@@ -1,0 +1,118 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
+
+type ExistingPost = {
+  title?: string | null; slug?: string | null; author?: string | null; category?: string | null;
+  readTime?: string | null; featuredImage?: string | null; excerpt?: string | null; content?: string | null;
+  tags?: string[] | null; seoTitle?: string | null; seoDescription?: string | null;
+  focusKeyword?: string | null; secondaryKeywords?: string[] | null; canonicalUrl?: string | null;
+  ogTitle?: string | null; ogDescription?: string | null; ogImage?: string | null;
+  noIndex?: boolean | null; faqs?: { question: string; answer: string }[] | null; isPublished?: boolean | null;
+};
+type Props = { action: (formData: FormData) => void | Promise<void>; post?: ExistingPost };
+
+const inputClass = "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
+const labelClass = "mb-2 block text-sm font-semibold text-slate-700";
+const panelClass = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
+
+export default function BlogEditor({ action, post }: Props) {
+  const [title, setTitle] = useState(post?.title ?? "");
+  const [slug, setSlug] = useState(post?.slug ?? "");
+  const [content, setContent] = useState(post?.content ?? "");
+  const [featuredImage, setFeaturedImage] = useState(post?.featuredImage ?? "");
+  const [ogImage, setOgImage] = useState(post?.ogImage ?? "");
+  const [inlineAlt, setInlineAlt] = useState("");
+  const [faqText, setFaqText] = useState((post?.faqs ?? []).map(f => `${f.question} | ${f.answer}`).join("\n"));
+  const [seoTitle, setSeoTitle] = useState(post?.seoTitle ?? "");
+  const [seoDescription, setSeoDescription] = useState(post?.seoDescription ?? "");
+  const [focusKeyword, setFocusKeyword] = useState(post?.focusKeyword ?? "");
+  const [secondaryKeywords, setSecondaryKeywords] = useState((post?.secondaryKeywords ?? []).join(", "));
+  const [excerpt, setExcerpt] = useState(post?.excerpt ?? "");
+  const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
+  const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
+  const headings = useMemo(() => content.split("\n").filter(line => /^#{2,3}\s/.test(line)), [content]);
+  const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  function insert(markup: string) {
+    const el = document.getElementById("blog-content") as HTMLTextAreaElement | null;
+    if (!el) { setContent(old => old + (old ? "\n\n" : "") + markup); return; }
+    const start = el.selectionStart, end = el.selectionEnd;
+    const next = content.slice(0, start) + markup + content.slice(end);
+    setContent(next);
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(start + markup.length, start + markup.length); });
+  }
+  function addInlineImage(url: string) {
+    const alt = inlineAlt.trim() || "Illustration for this article";
+    insert(`![${alt}](${url})`);
+    setInlineAlt("");
+  }
+  const faqCount = faqText.split("\n").filter(line => line.includes("|")).length;
+  const autoSeoTitle = title ? (title.length <= 60 ? title : title.slice(0, 57).trimEnd() + "...") : "";
+  return (
+    <form action={action} className="space-y-6">
+      <section className={panelClass}>
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div><p className="text-xs font-bold uppercase tracking-[.16em] text-violet-600">01 · Article basics</p><h2 className="mt-1 text-xl font-black text-slate-900">Give your article a strong start</h2></div>
+          <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-bold text-violet-700">Content</span>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <label><span className={labelClass}>Article title (H1) *</span><input className={inputClass} name="title" required value={title} onChange={e=>{setTitle(e.target.value);if(!post?.slug)setSlug(slugify(e.target.value));}} placeholder="A clear, engaging headline"/></label>
+          <label><span className={labelClass}>URL slug</span><input className={inputClass} name="slug" value={slug} onChange={e=>setSlug(slugify(e.target.value))} placeholder="your-article-url"/><span className="mt-1 block text-xs text-slate-500">/blog/{slug || "your-article-url"}/</span></label>
+          <label><span className={labelClass}>Author</span><input className={inputClass} name="author" defaultValue={post?.author ?? "CraftColoring Team"}/></label>
+          <label><span className={labelClass}>Category</span><input className={inputClass} name="category" defaultValue={post?.category ?? ""} placeholder="Parenting & Kids Activities"/></label>
+          <label><span className={labelClass}>Estimated reading time</span><input className={inputClass} name="readTime" defaultValue={post?.readTime ?? ""} placeholder="7 min read"/></label>
+          <label><span className={labelClass}>Tags (comma separated)</span><input className={inputClass} name="tags" defaultValue={post?.tags?.join(", ") ?? ""} placeholder="toddlers, coloring activities, preschool"/></label>
+        </div>
+        <label className="mt-5 block"><span className={labelClass}>Short excerpt</span><textarea className={inputClass} name="excerpt" rows={3} value={excerpt} onChange={e=>setExcerpt(e.target.value)} placeholder="A compelling summary for blog cards and search previews."/></label>
+        <div className="mt-2 flex justify-end text-xs text-slate-500">{excerpt.length} characters · Aim for 120–180</div>
+      </section>
+
+      <section className={panelClass}>
+        <div className="mb-5"><p className="text-xs font-bold uppercase tracking-[.16em] text-violet-600">02 · Images & visual storytelling</p><h2 className="mt-1 text-xl font-black text-slate-900">Choose the images readers will see</h2></div>
+        <div className="grid gap-6 md:grid-cols-2">
+          <div><ImageUploadField label="Featured / hero image" name="featuredImage" slugField="slug" defaultValue={featuredImage} onUploaded={setFeaturedImage}/><p className="mt-2 text-xs text-slate-500">Used on the blog card, article hero, and default social preview. Use a relevant, original image.</p></div>
+          <div><ImageUploadField label="Social sharing image (optional)" name="ogImage" slugField="slug" defaultValue={ogImage} onUploaded={setOgImage}/><p className="mt-2 text-xs text-slate-500">Leave empty to use the featured image. A 1200 × 630 image is recommended for link previews.</p></div>
+        </div>
+      </section>
+
+      <section className={panelClass}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-violet-600">03 · Article builder</p><h2 className="mt-1 text-xl font-black text-slate-900">Write, structure, and place images</h2></div><div className="flex rounded-xl bg-slate-100 p-1"><button type="button" onClick={()=>setActiveTab("write")} className={`rounded-lg px-3 py-2 text-xs font-bold ${activeTab==="write"?"bg-white text-violet-700 shadow":"text-slate-500"}`}>Write</button><button type="button" onClick={()=>setActiveTab("preview")} className={`rounded-lg px-3 py-2 text-xs font-bold ${activeTab==="preview"?"bg-white text-violet-700 shadow":"text-slate-500"}`}>Structure preview</button></div></div>
+        <div className="mb-3 flex flex-wrap gap-2">
+          {[["H2","\n\n## New section\n\n"],["H3","\n\n### Subheading\n\n"],["Bold","**bold text**"],["Bullet list","\n- First point\n- Second point\n"],["Numbered list","\n1. First step\n2. Second step\n"],["Link","[Link text](https://example.com)"],["Quote","\n> Helpful tip or quote\n"],["Divider","\n\n---\n\n"]].map(([label,markup])=><button key={label} type="button" onClick={()=>insert(markup)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-violet-300 hover:bg-violet-50">{label}</button>)}
+        </div>
+        <div className="mb-4 rounded-xl border border-violet-100 bg-violet-50/60 p-4"><p className="text-sm font-bold text-slate-800">Insert an image inside the article</p><p className="mt-1 text-xs text-slate-600">Upload an image, add descriptive ALT text, then insert it exactly where the cursor is in the article.</p><div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1.3fr]"><input className={inputClass} value={inlineAlt} onChange={e=>setInlineAlt(e.target.value)} placeholder="Image ALT text (describe the image)"/><ImageUploadField label="Upload inline image" name="inlineImageUpload" slugField="slug" onUploaded={addInlineImage}/></div></div>
+        {activeTab==="write" ? <textarea id="blog-content" name="content" value={content} onChange={e=>setContent(e.target.value)} rows={24} className={inputClass+" font-mono leading-7"} placeholder={"Start with a helpful introduction...\n\n## Your first section\nWrite useful content here.\n\n![Descriptive image alt text](image-url)"} /> : <div className="min-h-64 rounded-xl border border-slate-200 bg-slate-50 p-5"><p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Detected heading structure</p>{headings.length ? <ol className="space-y-2">{headings.map((h,i)=><li key={i} className={h.startsWith("###")?"pl-6 text-sm text-slate-600":"font-bold text-slate-900"}>{h.replace(/^#{2,3}\s/,"")}</li>)}</ol> : <p className="text-sm text-slate-500">Add ## H2 and ### H3 headings to build a readable article structure.</p>}<p className="mt-5 border-t border-slate-200 pt-4 text-sm text-slate-600">The published article renderer will display headings, lists, links, quotes, dividers, and inserted images.</p></div>}
+        <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-slate-500"><span>{wordCount.toLocaleString()} words · {Math.max(1,Math.ceil(wordCount/220))} min estimated read</span><span>{headings.length} headings detected · {content.length.toLocaleString()} characters</span></div>
+        <p className="mt-2 text-xs text-slate-500">Use ## for H2, ### for H3. Images use Markdown format and are rendered in their exact position in the article. HTML is not accepted.</p>
+      </section>
+
+      <section className={panelClass}>
+        <div className="mb-5"><p className="text-xs font-bold uppercase tracking-[.16em] text-violet-600">04 · Search engine optimization</p><h2 className="mt-1 text-xl font-black text-slate-900">On-page SEO settings</h2><p className="mt-1 text-sm text-slate-500">These fields control search snippets and help keep every post focused.</p></div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <label><span className={labelClass}>SEO title</span><input className={inputClass} name="seoTitle" value={seoTitle} onChange={e=>setSeoTitle(e.target.value)} placeholder={autoSeoTitle || "Search result title"}/><span className={`mt-1 block text-xs ${seoTitle.length>60?"text-amber-700":"text-slate-500"}`}>{seoTitle.length}/60 characters · Recommended 45–60</span></label>
+          <label><span className={labelClass}>Focus keyword</span><input className={inputClass} name="focusKeyword" value={focusKeyword} onChange={e=>setFocusKeyword(e.target.value)} placeholder="Main search phrase"/></label>
+          <label className="md:col-span-2"><span className={labelClass}>SEO meta description</span><textarea className={inputClass} name="seoDescription" rows={3} value={seoDescription} onChange={e=>setSeoDescription(e.target.value)} placeholder="Write a clear summary that encourages the right reader to click."/><span className={`mt-1 block text-xs ${seoDescription.length>160?"text-amber-700":"text-slate-500"}`}>{seoDescription.length}/160 characters · Suggested 140–160</span></label>
+          <label className="md:col-span-2"><span className={labelClass}>Secondary keywords (comma separated)</span><input className={inputClass} name="secondaryKeywords" value={secondaryKeywords} onChange={e=>setSecondaryKeywords(e.target.value)} placeholder="related phrase 1, related phrase 2, question keyword"/></label>
+          <label className="md:col-span-2"><span className={labelClass}>Canonical URL (optional)</span><input className={inputClass} name="canonicalUrl" defaultValue={post?.canonicalUrl ?? ""} placeholder="https://www.craftcoloring.com/blog/your-post/"/><span className="mt-1 block text-xs text-slate-500">Leave blank to use the article's own canonical URL.</span></label>
+        </div>
+        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-xs font-bold uppercase tracking-wider text-slate-500">Google preview (approximate)</p><p className="mt-2 text-lg font-medium text-[#1a0dab]">{seoTitle || title || "Your article title"}</p><p className="text-xs text-emerald-800">https://www.craftcoloring.com/blog/{slug || "your-post"}/</p><p className="mt-1 text-sm text-slate-600">{seoDescription || excerpt || "Your article description will appear here."}</p></div>
+      </section>
+
+      <section className={panelClass}>
+        <div className="mb-5"><p className="text-xs font-bold uppercase tracking-[.16em] text-violet-600">05 · Social sharing & rich results</p><h2 className="mt-1 text-xl font-black text-slate-900">Open Graph, FAQs & indexing</h2></div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <label><span className={labelClass}>Open Graph title</span><input className={inputClass} name="ogTitle" defaultValue={post?.ogTitle ?? ""} placeholder="Defaults to article title"/></label>
+          <label><span className={labelClass}>Open Graph description</span><input className={inputClass} name="ogDescription" defaultValue={post?.ogDescription ?? ""} placeholder="Defaults to SEO description"/></label>
+        </div>
+        <label className="mt-5 block"><span className={labelClass}>FAQs (one per line: Question | Answer)</span><textarea className={inputClass} name="faqsText" rows={5} value={faqText} onChange={e=>setFaqText(e.target.value)} placeholder={"What age can toddlers start coloring? | Many children begin exploring crayons during their second year...\nWhat are easy first coloring ideas? | Try large simple pictures such as suns, apples, and fish."}/><span className="mt-1 block text-xs text-slate-500">{faqCount} FAQ pairs detected. Keep answers accurate and visible in the article.</span></label>
+        <label className="mt-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4"><input type="checkbox" name="noIndex" defaultChecked={post?.noIndex ?? false} className="mt-1 h-4 w-4 rounded border-slate-300"/><span><span className="block text-sm font-bold text-amber-900">Noindex this article</span><span className="mt-1 block text-xs text-amber-800">Only enable for private, duplicate, or intentionally excluded pages. Published SEO articles should normally remain indexable.</span></span></label>
+      </section>
+
+      <section className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur">
+        <label className="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" name="isPublished" defaultChecked={post?.isPublished ?? false} className="h-4 w-4 rounded border-slate-300"/> Publish article</label>
+        <div className="flex flex-wrap gap-2"><button type="submit" className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white hover:bg-violet-700">{post ? "Save article" : "Create article"}</button><a href="/admin/blog/" className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">Cancel</a></div>
+      </section>
+    </form>
+  );
+}
