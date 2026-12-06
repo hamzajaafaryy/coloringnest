@@ -338,7 +338,7 @@ export function generateArticleSchema({
 }) {
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     "@id": `${buildCanonicalUrl(url)}#article`,
     url: buildCanonicalUrl(url),
     headline: title,
