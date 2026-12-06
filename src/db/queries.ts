@@ -291,6 +291,7 @@ export async function getSitemapBlogPosts() {
       slug: blogPosts.slug,
       publishedAt: blogPosts.publishedAt,
       featuredImage: blogPosts.featuredImage,
+      noIndex: blogPosts.noIndex,
     })
     .from(blogPosts)
     .where(eq(blogPosts.isPublished, true));
