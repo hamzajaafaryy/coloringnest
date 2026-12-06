@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 
@@ -95,7 +96,7 @@ export default function BlogEditor({ action, post }: Props) {
           <label><span className={labelClass}>Focus keyword</span><input className={inputClass} name="focusKeyword" value={focusKeyword} onChange={e=>setFocusKeyword(e.target.value)} placeholder="Main search phrase"/></label>
           <label className="md:col-span-2"><span className={labelClass}>SEO meta description</span><textarea className={inputClass} name="seoDescription" maxLength={160} rows={3} value={seoDescription} onChange={e=>setSeoDescription(e.target.value)} placeholder="Write a clear summary that encourages the right reader to click."/><span className={`mt-1 block text-xs ${seoDescription.length>160?"text-amber-700":"text-slate-500"}`}>{seoDescription.length}/160 characters · Suggested 140–160</span></label>
           <label className="md:col-span-2"><span className={labelClass}>Secondary keywords (comma separated)</span><input className={inputClass} name="secondaryKeywords" value={secondaryKeywords} onChange={e=>setSecondaryKeywords(e.target.value)} placeholder="related phrase 1, related phrase 2, question keyword"/></label>
-          <label className="md:col-span-2"><span className={labelClass}>Canonical URL (optional)</span><input className={inputClass} name="canonicalUrl" defaultValue={post?.canonicalUrl ?? ""} placeholder="https://www.craftcoloring.com/blog/your-post/"/><span className="mt-1 block text-xs text-slate-500">Leave blank to use the article's own canonical URL.</span></label>
+          <label className="md:col-span-2"><span className={labelClass}>Canonical URL (optional)</span><input className={inputClass} name="canonicalUrl" defaultValue={post?.canonicalUrl ?? ""} placeholder="https://www.craftcoloring.com/blog/your-post/"/><span className="mt-1 block text-xs text-slate-500">Leave blank to use the article&apos;s own canonical URL.</span></label>
         </div>
         <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-xs font-bold uppercase tracking-wider text-slate-500">Google preview (approximate)</p><p className="mt-2 text-lg font-medium text-[#1a0dab]">{seoTitle || title || "Your article title"}</p><p className="text-xs text-emerald-800">https://www.craftcoloring.com/blog/{slug || "your-post"}/</p><p className="mt-1 text-sm text-slate-600">{seoDescription || excerpt || "Your article description will appear here."}</p></div>
       </section>
@@ -112,7 +113,7 @@ export default function BlogEditor({ action, post }: Props) {
 
       <section className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur">
         <label className="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" name="isPublished" defaultChecked={post?.isPublished ?? false} className="h-4 w-4 rounded border-slate-300"/> Publish article</label>
-        <div className="flex flex-wrap gap-2"><button type="submit" className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white hover:bg-violet-700">{post ? "Save article" : "Create article"}</button><a href="/admin/blog/" className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">Cancel</a></div>
+        <div className="flex flex-wrap gap-2"><button type="submit" className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white hover:bg-violet-700">{post ? "Save article" : "Create article"}</button><Link href="/admin/blog/" className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700">Cancel</Link></div>
       </section>
     </form>
   );
