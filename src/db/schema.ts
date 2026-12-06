@@ -153,6 +153,15 @@ export const blogPosts = pgTable("blog_posts", {
 
   seoTitle: text("seo_title"),
   seoDescription: text("seo_description"),
+  focusKeyword: text("focus_keyword"),
+  secondaryKeywords: text("secondary_keywords").array(),
+  canonicalUrl: text("canonical_url"),
+  ogTitle: text("og_title"),
+  ogDescription: text("og_description"),
+  ogImage: text("og_image"),
+  noIndex: boolean("no_index").default(false),
+  faqs: jsonb("faqs").$type<{ question: string; answer: string }[]>(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }),
 
   tags: text("tags").array(),
 
