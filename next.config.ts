@@ -25,8 +25,8 @@ const nextConfig: NextConfig = {
       search: "",
     }] : [],
   },
-  // Resolve metadata before streaming so missing posts return an HTTP 404.
-  htmlLimitedBots: /.*/,
+  // Keep Next.js default HTML-limited bot detection. Overriding this with /.*/
+  // disables streaming metadata for every visitor and can delay the first response.
   // Sharp loads libvips dynamically; include its shared libraries in the upload function.
   outputFileTracingIncludes: {
     "/api/admin/upload": ["./node_modules/@img/sharp-*/**/*"],
