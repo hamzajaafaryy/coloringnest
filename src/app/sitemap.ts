@@ -74,7 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const post of blogPosts) {
-    if (!post.slug) continue;
+    if (!post.slug || post.noIndex) continue;
     routes.push({
       url: buildCanonicalUrl(`/blog/${post.slug}`),
       ...(post.publishedAt ? { lastModified: post.publishedAt } : {}),
