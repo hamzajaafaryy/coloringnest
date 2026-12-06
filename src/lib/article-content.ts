@@ -47,7 +47,8 @@ export function parseArticleInline(text: string): ArticleInline[] {
 
 const heading = /^(#{1,6})\s+(.+)$/;
 const listItem = /^\s*(?:([-*+])|(\d+)[.)])\s+(.+)$/;
-const isBlockStart = (line: string) => heading.test(line) || listItem.test(line) || line.startsWith("```");
+const imageLine = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/;
+const isBlockStart = (line: string) => heading.test(line) || listItem.test(line) || imageLine.test(line) || line === "---" || line.startsWith(">") || line.startsWith("\`\`\`");
 
 export function parseArticleContent(content: string): ArticleBlock[] {
   const lines = content.replace(/\r\n?/g, "\n").split("\n");
@@ -83,7 +84,7 @@ export function parseArticleContent(content: string): ArticleBlock[] {
       continue;
     }
     if (line.startsWith(">")) {
-      blocks.push({ type: "quote", text: line.replace(/^>\\s?/, "") });
+      blocks.push({ type: "quote", text: line.replace(/^>\s?/, "") });
       index++;
       continue;
     }
