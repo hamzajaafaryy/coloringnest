@@ -83,7 +83,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
           </div>
         </header>
 
-        {post.featuredImage && <figure className="mx-auto mb-10 max-w-5xl overflow-hidden rounded-[2rem] border border-[#2b2140]/10 bg-white p-2 shadow-[0_18px_55px_rgba(43,33,64,.10)]"><img src={post.featuredImage} alt={post.title} className="h-auto max-h-[680px] w-full rounded-[1.4rem] object-cover" loading="eager" fetchPriority="high" decoding="async"/><figcaption className="px-3 pb-2 pt-3 text-center text-xs text-[#756b82]">{post.title}</figcaption></figure>}
+        {post.featuredImage && <figure className="mx-auto mb-10 max-w-5xl overflow-hidden rounded-[2rem] border border-[#2b2140]/10 bg-white p-2 shadow-[0_18px_55px_rgba(43,33,64,.10)]"><img src={post.featuredImage} alt={post.featuredImageAlt || post.title} className="h-auto max-h-[680px] w-full rounded-[1.4rem] object-cover" loading="eager" fetchPriority="high" decoding="async"/><figcaption className="px-3 pb-2 pt-3 text-center text-xs text-[#756b82]">{post.title}</figcaption></figure>}
 
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
           <div className="min-w-0">
