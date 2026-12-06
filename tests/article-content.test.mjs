@@ -45,5 +45,5 @@ test('inline article images, quotes and separators become safe display blocks', 
     { type: 'quote', text: 'Keep it playful' },
     { type: 'divider' },
   ]);
-  assert.deepEqual(parseArticleContent('![bad](javascript:alert(1))'), []);
+  assert.deepEqual(parseArticleContent('![bad](javascript:alert(1))'), [{ type: 'paragraph', text: '![bad](javascript:alert(1))' }]);
 });
