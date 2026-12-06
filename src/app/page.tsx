@@ -26,7 +26,9 @@ import {
 import { constructMetadata } from "@/lib/seo";
 import { getPublishedCardPage } from "@/db/page-cards";
 
-export const dynamic = "force-dynamic";
+// Public homepage content can be briefly cached to reduce database work and TTFB.
+// A short ISR window keeps newly published coloring pages and categories fresh.
+export const revalidate = 300;
 
 export const metadata = constructMetadata({
   title: "Free Printable Coloring Pages for Kids | CraftColoring",
@@ -186,7 +188,7 @@ export default async function HomePage() {
                   <span aria-hidden="true">✿</span> Color outside the lines!
                 </div>
                 {cornerCategory?.imageUrl && <Link href={"/coloring-pages/" + cornerCategory.slug + "/"} aria-label={"Explore " + cornerCategory.name} className="absolute -bottom-2 left-[8%] hidden h-24 w-24 rotate-[-12deg] overflow-hidden rounded-2xl border-[5px] border-white bg-white shadow-2xl transition hover:rotate-0 sm:block">
-                  <img src={cornerCategory.imageUrl} alt={cornerCategory.name} className="h-full w-full object-contain" loading="lazy" />
+                  <LegacyResponsiveImage src={cornerCategory.imageUrl} alt={cornerCategory.name} fill sizes="96px" className="object-contain" loading="lazy" />
                 </Link>}
               </div>
             ) : (
