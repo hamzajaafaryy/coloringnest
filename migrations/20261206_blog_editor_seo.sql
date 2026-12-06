@@ -1,5 +1,6 @@
 BEGIN;
 ALTER TABLE blog_posts
+  ADD COLUMN IF NOT EXISTS featured_image_alt text,
   ADD COLUMN IF NOT EXISTS focus_keyword text,
   ADD COLUMN IF NOT EXISTS secondary_keywords text[],
   ADD COLUMN IF NOT EXISTS canonical_url text,
