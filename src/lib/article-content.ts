@@ -107,3 +107,14 @@ export function parseArticleContent(content: string): ArticleBlock[] {
   }
   return blocks;
 }
+
+export function articleHeadingId(value: string) {
+  return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+export function extractArticleHeadings(content: string) {
+  return content.replace(/\\r\\n?/g, "\\n").split("\\n").flatMap(line => {
+    const match = /^(#{2,3})\\s+(.+)$/.exec(line.trim());
+    return match ? [{ level: match[1].length, text: match[2], id: articleHeadingId(match[2]) }] : [];
+  });
+}
