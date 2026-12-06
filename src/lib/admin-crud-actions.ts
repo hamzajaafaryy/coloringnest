@@ -11,6 +11,7 @@ import { getCategoryBySlugFromDb } from "@/db/queries";
 import { blogPosts, categories, categoryFaqs, coloringPages, faqs } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { sanitizeSvg } from "@/lib/sanitize-svg";
+import { SITE_CONFIG } from "@/lib/seo";
 
 async function requireAdmin() {
   if (!(await isAdminAuthenticated())) redirect("/admin/login/");
@@ -169,7 +170,7 @@ function optionalCanonical(formData: FormData) {
   if (!value) return null;
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.username || url.password) throw new Error();
+    if (url.protocol !== "https:" || url.username || url.password || url.origin !== new URL(SITE_CONFIG.domain).origin) throw new Error();
     return url.href;
   } catch {
     throw new Error("Canonical URL must be a valid HTTPS URL.");
