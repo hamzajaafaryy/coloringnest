@@ -4,7 +4,9 @@ export type ArticleInline =
 
 export type ArticleBlock =
   | { type: "heading"; level: 2 | 3 | 4 | 5 | 6; text: string }
-  | { type: "paragraph" | "code"; text: string }
+  | { type: "paragraph" | "code" | "quote"; text: string }
+  | { type: "image"; alt: string; src: string }
+  | { type: "divider" }
   | { type: "list"; ordered: boolean; start: number; items: string[] };
 
 export function safeArticleHref(value: string): string | null {
@@ -45,7 +47,8 @@ export function parseArticleInline(text: string): ArticleInline[] {
 
 const heading = /^(#{1,6})\s+(.+)$/;
 const listItem = /^\s*(?:([-*+])|(\d+)[.)])\s+(.+)$/;
-const isBlockStart = (line: string) => heading.test(line) || listItem.test(line) || line.startsWith("```");
+const imageLine = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/;
+const isBlockStart = (line: string) => heading.test(line) || listItem.test(line) || imageLine.test(line) || line === "---" || line.startsWith(">") || line.startsWith("\`\`\`");
 
 export function parseArticleContent(content: string): ArticleBlock[] {
   const lines = content.replace(/\r\n?/g, "\n").split("\n");
@@ -68,6 +71,23 @@ export function parseArticleContent(content: string): ArticleBlock[] {
       index++;
       continue;
     }
+    const image = imageLine.exec(line);
+    if (image) {
+      const src = safeArticleHref(image[2]);
+      if (src) blocks.push({ type: "image", alt: image[1] || "Article illustration", src });
+      index++;
+      continue;
+    }
+    if (line === "---") {
+      blocks.push({ type: "divider" });
+      index++;
+      continue;
+    }
+    if (line.startsWith(">")) {
+      blocks.push({ type: "quote", text: line.replace(/^>\s?/, "") });
+      index++;
+      continue;
+    }
     const firstItem = listItem.exec(line);
     if (firstItem) {
       const ordered = Boolean(firstItem[2]);
@@ -87,4 +107,15 @@ export function parseArticleContent(content: string): ArticleBlock[] {
     blocks.push({ type: "paragraph", text: text.join(" ") });
   }
   return blocks;
+}
+
+export function articleHeadingId(value: string) {
+  return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+export function extractArticleHeadings(content: string) {
+  return content.replace(/\\r\\n?/g, "\\n").split("\\n").flatMap(line => {
+    const match = /^(#{2,3})\\s+(.+)$/.exec(line.trim());
+    return match ? [{ level: match[1].length, text: match[2], id: articleHeadingId(match[2]) }] : [];
+  });
 }

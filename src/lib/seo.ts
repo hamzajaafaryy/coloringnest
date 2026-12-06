@@ -31,6 +31,8 @@ interface MetadataParams {
   path?: string;
   canonicalPath?: string;
   image?: string;
+  openGraphTitle?: string;
+  openGraphDescription?: string;
   noindex?: boolean;
   type?: "website" | "article";
 }
@@ -41,6 +43,8 @@ export function constructMetadata({
   path = "/",
   canonicalPath,
   image,
+  openGraphTitle,
+  openGraphDescription,
   noindex = false,
   type = "website",
 }: MetadataParams = {}): Metadata {
@@ -91,8 +95,8 @@ export function constructMetadata({
           },
         },
     openGraph: {
-      title: metaTitle,
-      description: metaDescription,
+      title: fitText(openGraphTitle || metaTitle, 70),
+      description: fitText(openGraphDescription || metaDescription, 200),
       url: canonical,
       siteName: SITE_CONFIG.name,
       images: [
@@ -107,8 +111,8 @@ export function constructMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: metaTitle,
-      description: metaDescription,
+      title: fitText(openGraphTitle || metaTitle, 70),
+      description: fitText(openGraphDescription || metaDescription, 200),
       images: [imageUrl],
     },
   };
@@ -334,7 +338,7 @@ export function generateArticleSchema({
 }) {
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     "@id": `${buildCanonicalUrl(url)}#article`,
     url: buildCanonicalUrl(url),
     headline: title,

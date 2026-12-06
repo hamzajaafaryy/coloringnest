@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 function SeoField({
   label,
@@ -18,11 +18,13 @@ function SeoField({
   hint: string;
 }) {
   const [value, setValue] = useState(initialValue ?? "");
+  const id = useId();
 
   return (
-    <label className="block">
-      <span className="mb-2 block text-sm font-medium text-slate-700">{label}</span>
+    <div className="block">
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-slate-700">{label}</label>
       <input
+        id={id}
         name={name}
         value={value}
         maxLength={max}
@@ -32,7 +34,7 @@ function SeoField({
       <span className="mt-1 block text-xs text-slate-500">
         {value.length} / {max} characters · Recommended {min}–{max}. {hint}
       </span>
-    </label>
+    </div>
   );
 }
 

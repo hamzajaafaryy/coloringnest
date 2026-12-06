@@ -11,6 +11,7 @@ import { getCategoryBySlugFromDb } from "@/db/queries";
 import { blogPosts, categories, categoryFaqs, coloringPages, faqs } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { sanitizeSvg } from "@/lib/sanitize-svg";
+import { SITE_CONFIG } from "@/lib/seo";
 
 async function requireAdmin() {
   if (!(await isAdminAuthenticated())) redirect("/admin/login/");
@@ -146,9 +147,44 @@ function validatePublishableBlogPost(formData: FormData, published: boolean) {
   const excerpt = text(formData, "excerpt");
   const content = text(formData, "content");
   const seoDescription = text(formData, "seoDescription");
+  const featuredImage = text(formData, "featuredImage");
+  const featuredImageAlt = text(formData, "featuredImageAlt");
+  const focusKeyword = text(formData, "focusKeyword");
   if (!excerpt || excerpt.length < 40) throw new Error("Add a useful article excerpt (at least 40 characters) before publishing.");
   if (!content || content.length < 500) throw new Error("Add the full article content (at least 500 characters) before publishing.");
+  if (!/^##\s+.+/m.test(content)) throw new Error("Add at least one clear H2 section heading before publishing.");
+  if (!featuredImage) throw new Error("Add a featured image before publishing this article.");
+  if (!featuredImageAlt) throw new Error("Add descriptive ALT text for the featured image before publishing.");
+  if (!focusKeyword) throw new Error("Add the primary focus keyword before publishing.");
   if (!seoDescription || seoDescription.length < 80) throw new Error("Add an SEO description (at least 80 characters) before publishing.");
+  if (seoDescription.length > 160) throw new Error("Keep the SEO description within 160 characters.");
+  const seoTitle = text(formData, "seoTitle");
+  if (seoTitle && seoTitle.length > 70) throw new Error("Keep the SEO title within 70 characters.");
+}
+
+function blogFaqs(formData: FormData) {
+  const raw = String(formData.get("faqsText") ?? "");
+  if (raw.length > 20000) throw new Error("FAQ content is too large.");
+  return raw.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean).map((line) => {
+    const separator = line.indexOf("|");
+    if (separator < 1) throw new Error("Each FAQ must use: Question | Answer");
+    const question = line.slice(0, separator).trim();
+    const answer = line.slice(separator + 1).trim();
+    if (!question || !answer) throw new Error("Every FAQ needs both a question and an answer.");
+    return { question, answer };
+  });
+}
+
+function optionalCanonical(formData: FormData) {
+  const value = text(formData, "canonicalUrl");
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.origin !== new URL(SITE_CONFIG.domain).origin) throw new Error();
+    return url.href;
+  } catch {
+    throw new Error("Canonical URL must be a valid HTTPS URL.");
+  }
 }
 
 function collectionInput(formData: FormData) {
@@ -262,7 +298,17 @@ export async function createBlogPost(formData: FormData) {
   const slug = normalizedSlug(formData, title);
   validatePublishableBlogPost(formData, published);
   await assertUniqueBlogSlug(slug);
-  await db.insert(blogPosts).values({ title, slug, excerpt: text(formData, "excerpt"), content: text(formData, "content"), author: text(formData, "author"), category: text(formData, "category"), readTime: text(formData, "readTime"), featuredImage: text(formData, "featuredImage"), seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription"), tags: list(formData, "tags"), isPublished: published, publishedAt: published ? new Date() : null });
+  const featuredImage = text(formData, "featuredImage");
+  await db.insert(blogPosts).values({
+    title, slug, excerpt: text(formData, "excerpt"), content: text(formData, "content"),
+    author: text(formData, "author"), category: text(formData, "category"), readTime: text(formData, "readTime"),
+    featuredImage, featuredImageAlt: text(formData, "featuredImageAlt"), seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription"),
+    focusKeyword: text(formData, "focusKeyword"), secondaryKeywords: list(formData, "secondaryKeywords"),
+    canonicalUrl: optionalCanonical(formData), ogTitle: text(formData, "ogTitle"),
+    ogDescription: text(formData, "ogDescription"), ogImage: text(formData, "ogImage") || featuredImage,
+    noIndex: checkbox(formData, "noIndex"), faqs: blogFaqs(formData), tags: list(formData, "tags"),
+    isPublished: published, publishedAt: published ? new Date() : null, updatedAt: new Date(),
+  });
   revalidatePath("/blog/");
   revalidatePath("/blog/[slug]", "page");
   revalidatePath("/sitemap.xml");
@@ -278,7 +324,16 @@ export async function updateBlogPost(id: number, formData: FormData) {
   if (!existing.length) throw new Error("Blog post not found.");
   const publishedAt = published ? existing[0].publishedAt ?? new Date() : existing[0].publishedAt ?? null;
   const nextFeaturedImage = text(formData, "featuredImage");
-  await db.update(blogPosts).set({ title, slug, excerpt: text(formData, "excerpt"), content: text(formData, "content"), author: text(formData, "author"), category: text(formData, "category"), readTime: text(formData, "readTime"), featuredImage: nextFeaturedImage, seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription"), tags: list(formData, "tags"), isPublished: published, publishedAt }).where(eq(blogPosts.id, id));
+  await db.update(blogPosts).set({
+    title, slug, excerpt: text(formData, "excerpt"), content: text(formData, "content"),
+    author: text(formData, "author"), category: text(formData, "category"), readTime: text(formData, "readTime"),
+    featuredImage: nextFeaturedImage, featuredImageAlt: text(formData, "featuredImageAlt"), seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription"),
+    focusKeyword: text(formData, "focusKeyword"), secondaryKeywords: list(formData, "secondaryKeywords"),
+    canonicalUrl: optionalCanonical(formData), ogTitle: text(formData, "ogTitle"),
+    ogDescription: text(formData, "ogDescription"), ogImage: text(formData, "ogImage") || nextFeaturedImage,
+    noIndex: checkbox(formData, "noIndex"), faqs: blogFaqs(formData), tags: list(formData, "tags"),
+    isPublished: published, publishedAt, updatedAt: new Date(),
+  }).where(eq(blogPosts.id, id));
   // Keep old artwork in storage; it may be shared by another page or post.
   revalidatePath("/blog/");
   revalidatePath("/blog/[slug]", "page");

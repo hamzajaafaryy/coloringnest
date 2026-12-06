@@ -9,7 +9,7 @@ export type PreparedImageFile = {
   height: number;
 };
 
-const MIN_COLORING_EDGE = 1000;
+const MIN_COLORING_EDGE = 1200;
 const MIN_COLORING_PIXELS = 1_300_000;
 
 /** Decode once, preserve every edge, and never enlarge raster source pixels. */
@@ -30,7 +30,7 @@ export async function prepareImage(input: Uint8Array, profile: ImageProfile = "g
       (Math.min(sourceWidth, sourceHeight) < MIN_COLORING_EDGE ||
        sourceWidth * sourceHeight < MIN_COLORING_PIXELS)) {
     throw new Error(
-      "This drawing is too small for a sharp printable page. Upload an original image at least 1000 px on its shortest edge and 1.3 megapixels. Smaller images may look soft when printed."
+      "This drawing is too small for a sharp printable page. Upload an original image at least 1200 × 1600 pixels. Smaller images may look soft when printed."
     );
   }
 
