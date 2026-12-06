@@ -297,7 +297,7 @@ export async function createBlogPost(formData: FormData) {
   await db.insert(blogPosts).values({
     title, slug, excerpt: text(formData, "excerpt"), content: text(formData, "content"),
     author: text(formData, "author"), category: text(formData, "category"), readTime: text(formData, "readTime"),
-    featuredImage, seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription"),
+    featuredImage, featuredImageAlt: text(formData, "featuredImageAlt"), seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription"),
     focusKeyword: text(formData, "focusKeyword"), secondaryKeywords: list(formData, "secondaryKeywords"),
     canonicalUrl: optionalCanonical(formData), ogTitle: text(formData, "ogTitle"),
     ogDescription: text(formData, "ogDescription"), ogImage: text(formData, "ogImage") || featuredImage,
@@ -322,7 +322,7 @@ export async function updateBlogPost(id: number, formData: FormData) {
   await db.update(blogPosts).set({
     title, slug, excerpt: text(formData, "excerpt"), content: text(formData, "content"),
     author: text(formData, "author"), category: text(formData, "category"), readTime: text(formData, "readTime"),
-    featuredImage: nextFeaturedImage, seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription"),
+    featuredImage: nextFeaturedImage, featuredImageAlt: text(formData, "featuredImageAlt"), seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription"),
     focusKeyword: text(formData, "focusKeyword"), secondaryKeywords: list(formData, "secondaryKeywords"),
     canonicalUrl: optionalCanonical(formData), ogTitle: text(formData, "ogTitle"),
     ogDescription: text(formData, "ogDescription"), ogImage: text(formData, "ogImage") || nextFeaturedImage,
