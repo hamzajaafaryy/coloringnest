@@ -4,7 +4,9 @@ export type ArticleInline =
 
 export type ArticleBlock =
   | { type: "heading"; level: 2 | 3 | 4 | 5 | 6; text: string }
-  | { type: "paragraph" | "code"; text: string }
+  | { type: "paragraph" | "code" | "quote"; text: string }
+  | { type: "image"; alt: string; src: string }
+  | { type: "divider" }
   | { type: "list"; ordered: boolean; start: number; items: string[] };
 
 export function safeArticleHref(value: string): string | null {
@@ -65,6 +67,23 @@ export function parseArticleContent(content: string): ArticleBlock[] {
     const title = heading.exec(line);
     if (title) {
       blocks.push({ type: "heading", level: Math.max(2, title[1].length) as 2 | 3 | 4 | 5 | 6, text: title[2] });
+      index++;
+      continue;
+    }
+    const image = imageLine.exec(line);
+    if (image) {
+      const src = safeArticleHref(image[2]);
+      if (src) blocks.push({ type: "image", alt: image[1] || "Article illustration", src });
+      index++;
+      continue;
+    }
+    if (line === "---") {
+      blocks.push({ type: "divider" });
+      index++;
+      continue;
+    }
+    if (line.startsWith(">")) {
+      blocks.push({ type: "quote", text: line.replace(/^>\\s?/, "") });
       index++;
       continue;
     }
