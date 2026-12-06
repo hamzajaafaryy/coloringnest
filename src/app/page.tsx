@@ -18,6 +18,7 @@ import CategoryCard from "@/components/CategoryCard";
 import ColoringGrid from "@/components/ColoringGrid";
 import SearchBar from "@/components/SearchBar";
 import HeroArtwork from "@/components/home/HeroArtwork";
+import LegacyResponsiveImage from "@/components/LegacyResponsiveImage";
 import NameColoringTeaser from "@/components/name-coloring/NameColoringTeaser";
 import {
   getAllPublishedCategories,
@@ -170,8 +171,11 @@ export default async function HomePage() {
                   <span className="z-10 flex shrink-0 items-center gap-2 bg-[#f9f5ff] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-[#7649aa]">
                     <Sparkles className="h-4 w-4" /> Color me!
                   </span>
-                  <div className="flex min-h-0 flex-1 items-center justify-center bg-white p-4 sm:p-6">
-                    <img src={heroImage} alt={heroTitle} className="h-full max-h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]" fetchPriority="high" />
+                  <div className="relative flex min-h-0 flex-1 items-center justify-center bg-white p-4 sm:p-6">
+                    <LegacyResponsiveImage src={heroImage} alt={heroTitle} fill
+                      sizes="(min-width: 1024px) 45vw, 90vw"
+                      className="object-contain transition duration-500 group-hover:scale-[1.03]"
+                      loading="eager" fetchPriority="high" />
                   </div>
                   <span className="z-10 block truncate bg-white px-5 pb-4 pt-1 text-center text-sm font-extrabold text-[#49346b]">{heroTitle}</span>
                 </Link>
