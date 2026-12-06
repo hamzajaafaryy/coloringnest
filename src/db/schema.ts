@@ -150,6 +150,7 @@ export const blogPosts = pgTable("blog_posts", {
   readTime: text("read_time"),
 
   featuredImage: text("featured_image"),
+  featuredImageAlt: text("featured_image_alt"),
 
   seoTitle: text("seo_title"),
   seoDescription: text("seo_description"),
