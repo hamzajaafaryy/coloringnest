@@ -68,7 +68,7 @@ try{
  assert.equal(await page.locator('#article-injected,#article-title-injected').count(),0);
  assert.equal(await page.evaluate(()=>window.__articleInjected || window.__titleInjected),undefined);
  const blogSchemas=await page.locator('script[type="application/ld+json"]').evaluateAll(nodes=>nodes.map(node=>JSON.parse(node.textContent)));
- const articleSchema=blogSchemas.find(schema=>schema['@type']==='Article');
+ const articleSchema=blogSchemas.find(schema=>schema['@type']==='BlogPosting');
  assert.equal(articleSchema.headline,blogTitle);assert.equal(articleSchema.url,origin+'/blog/printing-test');assert.equal(articleSchema.author['@type'],'Organization');
  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),articleSchema.url);
  assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),image);
