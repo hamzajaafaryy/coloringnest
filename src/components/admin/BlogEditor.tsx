@@ -20,6 +20,7 @@ const panelClass = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm s
 export default function BlogEditor({ action, post }: Props) {
   const [title, setTitle] = useState(post?.title ?? "");
   const [slug, setSlug] = useState(post?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(Boolean(post?.slug));
   const [content, setContent] = useState(post?.content ?? "");
   const [featuredImage, setFeaturedImage] = useState(post?.featuredImage ?? "");
   const [ogImage, setOgImage] = useState(post?.ogImage ?? "");
@@ -57,8 +58,8 @@ export default function BlogEditor({ action, post }: Props) {
           <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-bold text-violet-700">Content</span>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          <label><span className={labelClass}>Article title (H1) *</span><input className={inputClass} name="title" required value={title} onChange={e=>{setTitle(e.target.value);if(!post?.slug)setSlug(slugify(e.target.value));}} placeholder="A clear, engaging headline"/></label>
-          <label><span className={labelClass}>URL slug</span><input className={inputClass} name="slug" value={slug} onChange={e=>setSlug(slugify(e.target.value))} placeholder="your-article-url"/><span className="mt-1 block text-xs text-slate-500">/blog/{slug || "your-article-url"}/</span></label>
+          <label><span className={labelClass}>Article title (H1) *</span><input className={inputClass} name="title" required value={title} onChange={e=>{setTitle(e.target.value);if(!slugTouched)setSlug(slugify(e.target.value));}} placeholder="A clear, engaging headline"/></label>
+          <label><span className={labelClass}>URL slug</span><input className={inputClass} name="slug" value={slug} onChange={e=>{setSlugTouched(true);setSlug(slugify(e.target.value));}} placeholder="your-article-url"/><span className="mt-1 block text-xs text-slate-500">/blog/{slug || "your-article-url"}/</span></label>
           <label><span className={labelClass}>Author</span><input className={inputClass} name="author" defaultValue={post?.author ?? "CraftColoring Team"}/></label>
           <label><span className={labelClass}>Category</span><input className={inputClass} name="category" defaultValue={post?.category ?? ""} placeholder="Parenting & Kids Activities"/></label>
           <label><span className={labelClass}>Estimated reading time</span><input className={inputClass} name="readTime" defaultValue={post?.readTime ?? ""} placeholder="7 min read"/></label>
