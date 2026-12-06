@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import ArticleContent from "@/components/ArticleContent";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 
 type ExistingPost = {
@@ -26,6 +27,8 @@ export default function BlogEditor({ action, post }: Props) {
   const [featuredImage, setFeaturedImage] = useState(post?.featuredImage ?? "");
   const [ogImage, setOgImage] = useState(post?.ogImage ?? "");
   const [inlineAlt, setInlineAlt] = useState("");
+  const [pendingInlineImage, setPendingInlineImage] = useState<{ url: string; alt: string } | null>(null);
+  const selectionRef = useRef({ start: 0, end: 0 });
   const [faqText, setFaqText] = useState((post?.faqs ?? []).map(f => `${f.question} | ${f.answer}`).join("\n"));
   const [seoTitle, setSeoTitle] = useState(post?.seoTitle ?? "");
   const [seoDescription, setSeoDescription] = useState(post?.seoDescription ?? "");
@@ -39,19 +42,38 @@ export default function BlogEditor({ action, post }: Props) {
   const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
   const headings = useMemo(() => content.split("\n").filter(line => /^#{2,3}\s/.test(line)), [content]);
   const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  function insert(markup: string) {
+  function insert(markup: string, savedRange?: { start: number; end: number }) {
     const el = document.getElementById("blog-content") as HTMLTextAreaElement | null;
-    if (!el) { setContent(old => old + (old ? "\n\n" : "") + markup); return; }
-    const start = el.selectionStart, end = el.selectionEnd;
+    const start = savedRange?.start ?? (el?.selectionStart ?? selectionRef.current.start);
+    const end = savedRange?.end ?? (el?.selectionEnd ?? selectionRef.current.end);
     const next = content.slice(0, start) + markup + content.slice(end);
     setContent(next);
-    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(start + markup.length, start + markup.length); });
+    const caret = start + markup.length;
+    selectionRef.current = { start: caret, end: caret };
+    requestAnimationFrame(() => { if (el) { el.focus(); el.setSelectionRange(caret, caret); } });
   }
   function addInlineImage(url: string) {
     const alt = inlineAlt.trim() || "Illustration for this article";
-    insert(`![${alt}](${url})`);
-    setInlineAlt("");
+    setPendingInlineImage({ url, alt });
+    setInlineAlt(alt);
   }
+  function insertPendingInlineImage(replacePlaceholder = false) {
+    if (!pendingInlineImage) return;
+    const markup = `![${pendingInlineImage.alt}](${pendingInlineImage.url})`;
+    if (replacePlaceholder) {
+      const match = /\[IMAGE PLACEHOLDER[^\]]*\]/.exec(content);
+      if (!match || match.index === undefined) return;
+      const next = content.slice(0, match.index) + markup + content.slice(match.index + match[0].length);
+      setContent(next);
+      const caret = match.index + markup.length;
+      selectionRef.current = { start: caret, end: caret };
+    } else {
+      insert(markup, selectionRef.current);
+    }
+    setPendingInlineImage(null);
+  }
+  const placeholderCount = (content.match(/\[IMAGE PLACEHOLDER[^\]]*\]/g) || []).length;
+  const inlineImages = useMemo(() => [...content.matchAll(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/gm)].map(match => ({ alt: match[1], url: match[2], line: content.slice(0, match.index ?? 0).split("\n").length })), [content]);
   const faqCount = faqText.split("\n").filter(line => line.includes("|")).length;
   const autoSeoTitle = title ? (title.length <= 60 ? title : title.slice(0, 57).trimEnd() + "...") : "";
   function applyBlogJson() {
@@ -172,10 +194,10 @@ export default function BlogEditor({ action, post }: Props) {
         <div className="mb-3 flex flex-wrap gap-2">
           {[["H2","\n\n## New section\n\n"],["H3","\n\n### Subheading\n\n"],["Bold","**bold text**"],["Bullet list","\n- First point\n- Second point\n"],["Numbered list","\n1. First step\n2. Second step\n"],["Link","[Link text](https://example.com)"],["Quote","\n> Helpful tip or quote\n"],["Divider","\n\n---\n\n"]].map(([label,markup])=><button key={label} type="button" onClick={()=>insert(markup)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-violet-300 hover:bg-violet-50">{label}</button>)}
         </div>
-        <div className="mb-4 rounded-xl border border-violet-100 bg-violet-50/60 p-4"><p className="text-sm font-bold text-slate-800">Insert an image inside the article</p><p className="mt-1 text-xs text-slate-600">Upload an image, add descriptive ALT text, then insert it exactly where the cursor is in the article.</p><div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1.3fr]"><input className={inputClass} value={inlineAlt} onChange={e=>setInlineAlt(e.target.value)} placeholder="Image ALT text (describe the image)"/><ImageUploadField label="Upload inline image" name="inlineImageUpload" slugField="slug" onUploaded={addInlineImage}/></div></div>
-        {activeTab==="write" ? <textarea id="blog-content" name="content" value={content} onChange={e=>setContent(e.target.value)} rows={24} className={inputClass+" font-mono leading-7"} placeholder={"Start with a helpful introduction...\n\n## Your first section\nWrite useful content here.\n\n![Descriptive image alt text](image-url)"} /> : <div className="min-h-64 rounded-xl border border-slate-200 bg-slate-50 p-5"><p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Detected heading structure</p>{headings.length ? <ol className="space-y-2">{headings.map((h,i)=><li key={i} className={h.startsWith("###")?"pl-6 text-sm text-slate-600":"font-bold text-slate-900"}>{h.replace(/^#{2,3}\s/,"")}</li>)}</ol> : <p className="text-sm text-slate-500">Add ## H2 and ### H3 headings to build a readable article structure.</p>}<p className="mt-5 border-t border-slate-200 pt-4 text-sm text-slate-600">The published article renderer will display headings, lists, links, quotes, dividers, and inserted images.</p></div>}
-        <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-slate-500"><span>{wordCount.toLocaleString()} words · {Math.max(1,Math.ceil(wordCount/220))} min estimated read</span><span>{headings.length} headings detected · {content.length.toLocaleString()} characters</span></div>
-        <p className="mt-2 text-xs text-slate-500">Use ## for H2, ### for H3. Images use Markdown format and are rendered in their exact position in the article. HTML is not accepted.</p>
+        <div className="mb-4 rounded-xl border border-violet-100 bg-violet-50/60 p-4"><p className="text-sm font-bold text-slate-800">Add an image at the exact place you choose</p><p className="mt-1 text-xs text-slate-600">Click inside the article text where the image should appear, upload it, check the preview, then choose Insert here. You can also replace the next JSON placeholder automatically.</p><div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1.3fr]"><input className={inputClass} value={inlineAlt} onChange={e=>setInlineAlt(e.target.value)} placeholder="Image ALT text (describe the image)"/><ImageUploadField label="Upload inline image" name="inlineImageUpload" slugField="slug" onUploaded={addInlineImage}/></div>{pendingInlineImage && <div className="mt-4 rounded-xl border border-violet-200 bg-white p-3"><div className="flex flex-col gap-3 sm:flex-row sm:items-center"><img src={pendingInlineImage.url} alt={pendingInlineImage.alt} className="h-28 w-40 rounded-lg border border-slate-200 bg-slate-50 object-contain"/><div className="min-w-0 flex-1"><p className="text-sm font-bold text-slate-900">Image uploaded — ready to insert</p><p className="mt-1 text-xs text-slate-600">{pendingInlineImage.alt}</p><a href={pendingInlineImage.url} target="_blank" rel="noreferrer" className="mt-1 block break-all text-xs text-violet-700 underline">Open uploaded image</a></div></div><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={()=>insertPendingInlineImage(false)} className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-bold text-white">Insert at selected position</button><button type="button" disabled={placeholderCount===0} onClick={()=>insertPendingInlineImage(true)} className="rounded-lg border border-violet-200 px-4 py-2 text-sm font-bold text-violet-800 disabled:opacity-40">Replace next placeholder ({placeholderCount})</button><button type="button" onClick={()=>setPendingInlineImage(null)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">Cancel</button></div></div>}</div>
+        {activeTab==="write" ? <textarea id="blog-content" name="content" value={content} onChange={e=>{setContent(e.target.value);selectionRef.current={start:e.target.selectionStart,end:e.target.selectionEnd};}} onSelect={e=>{selectionRef.current={start:e.currentTarget.selectionStart,end:e.currentTarget.selectionEnd};}} onClick={e=>{selectionRef.current={start:e.currentTarget.selectionStart,end:e.currentTarget.selectionEnd};}} onKeyUp={e=>{selectionRef.current={start:e.currentTarget.selectionStart,end:e.currentTarget.selectionEnd};}} rows={24} className={inputClass+" font-mono leading-7"} placeholder={"Start with a helpful introduction...\n\n## Your first section\nWrite useful content here..."} /> : <div className="min-h-64 rounded-xl border border-slate-200 bg-white p-5"><p className="mb-4 text-xs font-bold uppercase tracking-wider text-slate-500">Live article preview</p><ArticleContent content={content}/></div>}
+        <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-slate-500"><span>{wordCount.toLocaleString()} words · {Math.max(1,Math.ceil(wordCount/220))} min estimated read</span><span>{headings.length} headings · {inlineImages.length} images · {placeholderCount} placeholders remaining</span></div>{inlineImages.length>0 && <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3"><p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Images currently in this article</p><div className="space-y-2">{inlineImages.map((image,index)=><div key={`${image.url}-${index}`} className="flex items-center gap-3 rounded-lg bg-slate-50 p-2"><img src={image.url} alt={image.alt} className="h-14 w-20 rounded object-contain bg-white"/><div className="min-w-0 flex-1"><p className="text-xs font-semibold text-slate-800">{image.alt}</p><p className="text-[11px] text-slate-500">Line {image.line}</p><a href={image.url} target="_blank" rel="noreferrer" className="block truncate text-[11px] text-violet-700 underline">Open image URL</a></div></div>)}</div></div>}
+        <p className="mt-2 text-xs text-slate-500">The preview shows how headings, text, links, and images will appear on the published article. Select the insertion position before uploading. HTML is not accepted.</p>
       </section>
 
       <section className={panelClass}>
