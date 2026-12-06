@@ -151,7 +151,7 @@ function validatePublishableBlogPost(formData: FormData, published: boolean) {
   const focusKeyword = text(formData, "focusKeyword");
   if (!excerpt || excerpt.length < 40) throw new Error("Add a useful article excerpt (at least 40 characters) before publishing.");
   if (!content || content.length < 500) throw new Error("Add the full article content (at least 500 characters) before publishing.");
-  if (!/^##\\s+.+/m.test(content)) throw new Error("Add at least one clear H2 section heading before publishing.");
+  if (!/^##\s+.+/m.test(content)) throw new Error("Add at least one clear H2 section heading before publishing.");
   if (!featuredImage) throw new Error("Add a featured image before publishing this article.");
   if (!focusKeyword) throw new Error("Add the primary focus keyword before publishing.");
   if (!seoDescription || seoDescription.length < 80) throw new Error("Add an SEO description (at least 80 characters) before publishing.");
