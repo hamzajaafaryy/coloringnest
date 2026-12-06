@@ -61,7 +61,7 @@ export default function BlogEditor({ action, post }: Props) {
     if (!pendingInlineImage) return;
     const markup = `![${pendingInlineImage.alt}](${pendingInlineImage.url})`;
     if (replacePlaceholder) {
-      const match = /\\[IMAGE PLACEHOLDER[^\\]]*\\]/.exec(content);
+      const match = /\[IMAGE PLACEHOLDER[^\]]*\]/.exec(content);
       if (!match || match.index === undefined) return;
       const next = content.slice(0, match.index) + markup + content.slice(match.index + match[0].length);
       setContent(next);
@@ -72,8 +72,8 @@ export default function BlogEditor({ action, post }: Props) {
     }
     setPendingInlineImage(null);
   }
-  const placeholderCount = (content.match(/\\[IMAGE PLACEHOLDER[^\\]]*\\]/g) || []).length;
-  const inlineImages = useMemo(() => [...content.matchAll(/^!\\[([^\\]]*)\\]\\((https?:\\/\\/[^\\s)]+|\\/[^\\s)]+)\\)$/gm)].map(match => ({ alt: match[1], url: match[2], line: content.slice(0, match.index ?? 0).split("\\n").length })), [content]);
+  const placeholderCount = (content.match(/\[IMAGE PLACEHOLDER[^\]]*\]/g) || []).length;
+  const inlineImages = useMemo(() => [...content.matchAll(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/gm)].map(match => ({ alt: match[1], url: match[2], line: content.slice(0, match.index ?? 0).split("\n").length })), [content]);
   const faqCount = faqText.split("\n").filter(line => line.includes("|")).length;
   const autoSeoTitle = title ? (title.length <= 60 ? title : title.slice(0, 57).trimEnd() + "...") : "";
   function applyBlogJson() {
