@@ -205,7 +205,7 @@ export async function createColoringPage(formData: FormData) {
   await assertCategoryExists(categoryId);
   await assertUniqueColoringSlug(slug);
   await db.transaction(async tx => {
-  const [created] = await tx.insert(coloringPages).values({ title, slug, description: text(formData, "description"), ...coloringPageSectionFields(formData), categoryId, imageUrl: text(formData, "imageUrl"), svgUrl: text(formData, "svgUrl"), svgContent: text(formData, "svgContent") ? sanitizeSvg(text(formData, "svgContent")!) : null, seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription").slice(0, 160), isPublished: published, altText: text(formData, "altText"), tags: list(formData, "tags"), ageRange: text(formData, "ageRange"), difficulty: text(formData, "difficulty"), featured: checkbox(formData, "featured"), popular: checkbox(formData, "popular"), publishedAt: published ? new Date() : null }).returning({ id: coloringPages.id });
+  const [created] = await tx.insert(coloringPages).values({ title, slug, description: text(formData, "description"), ...coloringPageSectionFields(formData), categoryId, imageUrl: text(formData, "imageUrl"), svgUrl: text(formData, "svgUrl"), svgContent: text(formData, "svgContent") ? sanitizeSvg(text(formData, "svgContent")!) : null, seoTitle: text(formData, "seoTitle"), seoDescription: (text(formData, "seoDescription") ?? "").slice(0, 160), isPublished: published, altText: text(formData, "altText"), tags: list(formData, "tags"), ageRange: text(formData, "ageRange"), difficulty: text(formData, "difficulty"), featured: checkbox(formData, "featured"), popular: checkbox(formData, "popular"), publishedAt: published ? new Date() : null }).returning({ id: coloringPages.id });
     if (sheets.length) await tx.insert(coloringSheets).values(sheets.map((sheet, sortOrder) => ({ ...sheet, imageUrl: sheet.imageUrl!, coloringPageId: created.id, sortOrder })));
   });
   revalidatePath("/"); revalidatePath("/coloring-pages/"); revalidatePath("/sitemap.xml"); redirect("/admin/coloring-pages/");
@@ -238,7 +238,7 @@ export async function updateColoringPage(id: number, formData: FormData) {
   const nextImageUrl = text(formData, "imageUrl");
   const nextSvgUrl = text(formData, "svgUrl");
   await db.transaction(async tx => {
-  await tx.update(coloringPages).set({ updatedAt: new Date(), title, slug, description: text(formData, "description"), ...coloringPageSectionFields(formData), categoryId, imageUrl: nextImageUrl, svgUrl: nextSvgUrl, svgContent: text(formData, "svgContent") ? sanitizeSvg(text(formData, "svgContent")!) : null, seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription").slice(0, 160), isPublished: published, altText: text(formData, "altText"), tags: list(formData, "tags"), ageRange: text(formData, "ageRange"), difficulty: text(formData, "difficulty"), featured: checkbox(formData, "featured"), popular: checkbox(formData, "popular"), publishedAt }).where(eq(coloringPages.id, id));
+  await tx.update(coloringPages).set({ updatedAt: new Date(), title, slug, description: text(formData, "description"), ...coloringPageSectionFields(formData), categoryId, imageUrl: nextImageUrl, svgUrl: nextSvgUrl, svgContent: text(formData, "svgContent") ? sanitizeSvg(text(formData, "svgContent")!) : null, seoTitle: text(formData, "seoTitle"), seoDescription: (text(formData, "seoDescription") ?? "").slice(0, 160), isPublished: published, altText: text(formData, "altText"), tags: list(formData, "tags"), ageRange: text(formData, "ageRange"), difficulty: text(formData, "difficulty"), featured: checkbox(formData, "featured"), popular: checkbox(formData, "popular"), publishedAt }).where(eq(coloringPages.id, id));
     await tx.delete(coloringSheets).where(eq(coloringSheets.coloringPageId, id));
     if (sheets.length) await tx.insert(coloringSheets).values(sheets.map((sheet, sortOrder) => ({ ...sheet, imageUrl: sheet.imageUrl!, coloringPageId: id, sortOrder })));
   });
@@ -267,7 +267,7 @@ export async function createCategory(formData: FormData) {
   const slug = normalizedSlug(formData, name);
   if (await getCategoryBySlugFromDb(slug)) throw new Error("This category already exists. Edit the existing category instead.");
   await assertUniqueCategorySlug(slug);
-  await db.insert(categories).values({ name, slug, description: text(formData, "description"), imageUrl: text(formData, "imageUrl"), seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription").slice(0, 160), iconName: text(formData, "iconName"), featured: checkbox(formData, "featured"), popular: checkbox(formData, "popular"), heroColor: text(formData, "heroColor"), subcategories: list(formData, "subcategories") });
+  await db.insert(categories).values({ name, slug, description: text(formData, "description"), imageUrl: text(formData, "imageUrl"), seoTitle: text(formData, "seoTitle"), seoDescription: (text(formData, "seoDescription") ?? "").slice(0, 160), iconName: text(formData, "iconName"), featured: checkbox(formData, "featured"), popular: checkbox(formData, "popular"), heroColor: text(formData, "heroColor"), subcategories: list(formData, "subcategories") });
   revalidatePath("/"); revalidatePath("/coloring-pages/"); revalidatePath("/sitemap.xml"); redirect("/admin/categories/");
 }
 
@@ -276,7 +276,7 @@ export async function updateCategory(id: number, formData: FormData) {
   const slug = normalizedSlug(formData, name);
   await assertUniqueCategorySlug(slug, id);
   const nextImageUrl = text(formData, "imageUrl");
-  await db.update(categories).set({ name, slug, description: text(formData, "description"), imageUrl: nextImageUrl, seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription").slice(0, 160), iconName: text(formData, "iconName"), featured: checkbox(formData, "featured"), popular: checkbox(formData, "popular"), heroColor: text(formData, "heroColor"), subcategories: list(formData, "subcategories") }).where(eq(categories.id, id));
+  await db.update(categories).set({ name, slug, description: text(formData, "description"), imageUrl: nextImageUrl, seoTitle: text(formData, "seoTitle"), seoDescription: (text(formData, "seoDescription") ?? "").slice(0, 160), iconName: text(formData, "iconName"), featured: checkbox(formData, "featured"), popular: checkbox(formData, "popular"), heroColor: text(formData, "heroColor"), subcategories: list(formData, "subcategories") }).where(eq(categories.id, id));
   revalidatePath("/"); revalidatePath("/coloring-pages/"); revalidatePath("/sitemap.xml"); redirect("/admin/categories/");
 }
 
@@ -301,7 +301,7 @@ export async function createBlogPost(formData: FormData) {
   await db.insert(blogPosts).values({
     title, slug, excerpt: text(formData, "excerpt"), content: text(formData, "content"),
     author: text(formData, "author"), category: text(formData, "category"), readTime: text(formData, "readTime"),
-    featuredImage, featuredImageAlt: text(formData, "featuredImageAlt"), seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription").slice(0, 160),
+    featuredImage, featuredImageAlt: text(formData, "featuredImageAlt"), seoTitle: text(formData, "seoTitle"), seoDescription: (text(formData, "seoDescription") ?? "").slice(0, 160),
     focusKeyword: text(formData, "focusKeyword"), secondaryKeywords: list(formData, "secondaryKeywords"),
     canonicalUrl: optionalCanonical(formData), ogTitle: text(formData, "ogTitle"),
     ogDescription: text(formData, "ogDescription"), ogImage: text(formData, "ogImage") || featuredImage,
@@ -326,7 +326,7 @@ export async function updateBlogPost(id: number, formData: FormData) {
   await db.update(blogPosts).set({
     title, slug, excerpt: text(formData, "excerpt"), content: text(formData, "content"),
     author: text(formData, "author"), category: text(formData, "category"), readTime: text(formData, "readTime"),
-    featuredImage: nextFeaturedImage, featuredImageAlt: text(formData, "featuredImageAlt"), seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription").slice(0, 160),
+    featuredImage: nextFeaturedImage, featuredImageAlt: text(formData, "featuredImageAlt"), seoTitle: text(formData, "seoTitle"), seoDescription: (text(formData, "seoDescription") ?? "").slice(0, 160),
     focusKeyword: text(formData, "focusKeyword"), secondaryKeywords: list(formData, "secondaryKeywords"),
     canonicalUrl: optionalCanonical(formData), ogTitle: text(formData, "ogTitle"),
     ogDescription: text(formData, "ogDescription"), ogImage: text(formData, "ogImage") || nextFeaturedImage,
