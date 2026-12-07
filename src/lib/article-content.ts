@@ -47,7 +47,7 @@ export function parseArticleInline(text: string): ArticleInline[] {
 
 const heading = /^(#{1,6})\s+(.+)$/;
 const listItem = /^\s*(?:([-*+])|(\d+)[.)])\s+(.+)$/;
-const imageLine = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/;
+const imageLine = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)(?:\s+"([^"]*)")?\)$/;
 const isBlockStart = (line: string) => heading.test(line) || listItem.test(line) || imageLine.test(line) || line === "---" || line.startsWith(">") || line.startsWith("\`\`\`");
 
 export function parseArticleContent(content: string): ArticleBlock[] {
@@ -74,7 +74,13 @@ export function parseArticleContent(content: string): ArticleBlock[] {
     const image = imageLine.exec(line);
     if (image) {
       const src = safeArticleHref(image[2]);
-      if (src) {\n        const metadata = (image[3] || "").split("|");\n        const align = ["left", "center", "right", "full"].includes(metadata[1]) ? metadata[1] as "left" | "center" | "right" | "full" : "center";\n        const widthValue = Number(metadata[2] || 100);\n        const width = Number.isFinite(widthValue) ? Math.min(100, Math.max(25, widthValue)) : 100;\n        blocks.push({ type: "image", alt: image[1] || "Article illustration", src, caption: metadata[0] || undefined, align, width });\n      }
+      if (src) {
+        const metadata = (image[3] || "").split("|");
+        const align = ["left", "center", "right", "full"].includes(metadata[1]) ? metadata[1] as "left" | "center" | "right" | "full" : "center";
+        const widthValue = Number(metadata[2] || 100);
+        const width = Number.isFinite(widthValue) ? Math.min(100, Math.max(25, widthValue)) : 100;
+        blocks.push({ type: "image", alt: image[1] || "Article illustration", src, caption: metadata[0] || undefined, align, width });
+      }
       index++;
       continue;
     }
