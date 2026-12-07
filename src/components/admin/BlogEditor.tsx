@@ -60,7 +60,7 @@ export default function BlogEditor({ action, post }: Props) {
   function insertPendingInlineImage(replacePlaceholder = false) {
     if (!pendingInlineImage) return;
     const safeCaption = inlineCaption.trim().replace(/[|"\n\r]/g, " ").replace(/\s+/g, " ");
-    const markup = \`![\${pendingInlineImage.alt.replace(/\]/g, "")}](\${pendingInlineImage.url} "\${safeCaption}|\${inlineAlign}|\${inlineAlign === "full" ? 100 : inlineWidth}")\`;
+    const markup = `![${pendingInlineImage.alt.replace(/\]/g, "")}](${pendingInlineImage.url} "${safeCaption}|${inlineAlign}|${inlineAlign === "full" ? 100 : inlineWidth}")`;
     if (replacePlaceholder) {
       const match = /\[IMAGE PLACEHOLDER[^\]]*\]/.exec(content);
       if (!match || match.index === undefined) return;
