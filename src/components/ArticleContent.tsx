@@ -22,7 +22,17 @@ export default function ArticleContent({ content }: { content: string }) {
         const Heading = `h${block.level}` as "h2" | "h3" | "h4" | "h5" | "h6";
         return <Heading key={index} id={articleHeadingId(block.text)} className="mb-2 mt-8 scroll-mt-24 text-2xl font-black text-[#2b2140]">{inline(block.text)}</Heading>;
       }
-      if (block.type === "image") return <figure key={index} className="my-9 overflow-hidden rounded-3xl border border-[#2b2140]/10 bg-white shadow-[0_12px_36px_rgba(43,33,64,0.08)]"><img src={block.src} alt={block.alt} loading="lazy" decoding="async" className="mx-auto h-auto max-h-[720px] w-full object-contain" /><figcaption className="px-4 py-3 text-center text-sm text-[#625973]">{block.alt}</figcaption></figure>;
+      if (block.type === "image") {
+        const alignment = block.align ?? "center";
+        const width = block.width ?? 100;
+        const alignmentClass = alignment === "left" ? "mr-auto" : alignment === "right" ? "ml-auto" : "mx-auto";
+        const fullWidth = alignment === "full";
+        return <figure key={index} className={`my-9 overflow-hidden rounded-3xl border border-[#2b2140]/10 bg-white shadow-[0_12px_36px_rgba(43,33,64,0.08)] ${alignmentClass} ${fullWidth ? "w-full" : ""}`} style={{ width: fullWidth ? "100%" : `${width}%` }}>
+          <img src={block.src} alt={block.alt} loading="lazy" decoding="async" className="h-auto max-h-[720px] w-full object-contain" />
+          {block.caption && <figcaption className="px-4 pt-3 text-center text-sm font-semibold text-[#2b2140]">{block.caption}</figcaption>}
+          <p className={`px-4 pb-3 ${block.caption ? "pt-1" : "pt-3"} text-center text-xs text-[#625973]`}>{block.alt}</p>
+        </figure>;
+      }
       if (block.type === "divider") return <hr key={index} className="my-10 border-0 border-t-2 border-dashed border-[#2b2140]/20"/>;
       if (block.type === "quote") return <blockquote key={index} className="my-7 rounded-r-2xl border-l-4 border-[#f2b928] bg-[#fff7df] px-5 py-4 text-lg font-medium leading-8 text-[#2b2140]">{inline(block.text)}</blockquote>;
       if (block.type === "list") {
