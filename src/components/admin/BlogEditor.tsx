@@ -59,7 +59,8 @@ export default function BlogEditor({ action, post }: Props) {
   }
   function insertPendingInlineImage(replacePlaceholder = false) {
     if (!pendingInlineImage) return;
-    const safeCaption = inlineCaption.trim().replace(/[|"\\\\\\n\\r]/g, " ").replace(/\\s+/g, " ");\n    const markup = `![${pendingInlineImage.alt.replace(/\\]/g, "")}](${pendingInlineImage.url} "${safeCaption}|${inlineAlign}|${inlineAlign === "full" ? 100 : inlineWidth}")`;
+    const safeCaption = inlineCaption.trim().replace(/[|"\\\\\\n\\r]/g, " ").replace(/\\s+/g, " ");
+    const markup = `![${pendingInlineImage.alt.replace(/\\]/g, "")}](${pendingInlineImage.url} "${safeCaption}|${inlineAlign}|${inlineAlign === "full" ? 100 : inlineWidth}")`;
     if (replacePlaceholder) {
       const match = /\[IMAGE PLACEHOLDER[^\]]*\]/.exec(content);
       if (!match || match.index === undefined) return;
@@ -73,7 +74,7 @@ export default function BlogEditor({ action, post }: Props) {
     setPendingInlineImage(null);
   }
   const placeholderCount = (content.match(/\[IMAGE PLACEHOLDER[^\]]*\]/g) || []).length;
-  const inlineImages = useMemo(() => [...content.matchAll(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/gm)].map(match => ({ alt: match[1], url: match[2], line: content.slice(0, match.index ?? 0).split("\n").length })), [content]);
+  const inlineImages = useMemo(() => [...content.matchAll(/^!\\[([^\\]]*)\\]\\((https?:\\/\\/[^\\s)]+|\\/[^\\s)]+)(?:\\s+"([^"]*)")?\\)$/gm)].map(match => ({ alt: match[1], url: match[2], metadata: match[3] || "", line: content.slice(0, match.index ?? 0).split("\\n").length })), [content]);
   const faqCount = faqText.split("\n").filter(line => line.includes("|")).length;
   const autoSeoTitle = title ? (title.length <= 60 ? title : title.slice(0, 57).trimEnd() + "...") : "";
   function applyBlogJson() {
