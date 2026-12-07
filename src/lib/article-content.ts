@@ -5,7 +5,7 @@ export type ArticleInline =
 export type ArticleBlock =
   | { type: "heading"; level: 2 | 3 | 4 | 5 | 6; text: string }
   | { type: "paragraph" | "code" | "quote"; text: string }
-  | { type: "image"; alt: string; src: string }
+  | { type: "image"; alt: string; src: string; caption?: string; align?: "left" | "center" | "right" | "full"; width?: number }
   | { type: "divider" }
   | { type: "list"; ordered: boolean; start: number; items: string[] };
 
@@ -47,7 +47,7 @@ export function parseArticleInline(text: string): ArticleInline[] {
 
 const heading = /^(#{1,6})\s+(.+)$/;
 const listItem = /^\s*(?:([-*+])|(\d+)[.)])\s+(.+)$/;
-const imageLine = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/;
+const imageLine = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)(?:\s+"([^"]*)")?\)$/;
 const isBlockStart = (line: string) => heading.test(line) || listItem.test(line) || imageLine.test(line) || line === "---" || line.startsWith(">") || line.startsWith("\`\`\`");
 
 export function parseArticleContent(content: string): ArticleBlock[] {
@@ -74,7 +74,13 @@ export function parseArticleContent(content: string): ArticleBlock[] {
     const image = imageLine.exec(line);
     if (image) {
       const src = safeArticleHref(image[2]);
-      if (src) blocks.push({ type: "image", alt: image[1] || "Article illustration", src });
+      if (src) {
+        const metadata = (image[3] || "").split("|");
+        const align = ["left", "center", "right", "full"].includes(metadata[1]) ? metadata[1] as "left" | "center" | "right" | "full" : "center";
+        const widthValue = Number(metadata[2] || 100);
+        const width = Number.isFinite(widthValue) ? Math.min(100, Math.max(25, widthValue)) : 100;
+        blocks.push({ type: "image", alt: image[1] || "Article illustration", src, caption: metadata[0] || undefined, align, width });
+      }
       index++;
       continue;
     }
