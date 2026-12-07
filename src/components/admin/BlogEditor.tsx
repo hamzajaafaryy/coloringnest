@@ -26,7 +26,11 @@ export default function BlogEditor({ action, post }: Props) {
   const [content, setContent] = useState(post?.content ?? "");
   const [featuredImage, setFeaturedImage] = useState(post?.featuredImage ?? "");
   const [ogImage, setOgImage] = useState(post?.ogImage ?? "");
-  const [inlineAlt, setInlineAlt] = useState("");\n  const [inlineCaption, setInlineCaption] = useState("");\n  const [inlineAlign, setInlineAlign] = useState<"left" | "center" | "right" | "full">("center");\n  const [inlineWidth, setInlineWidth] = useState(80);
+  const [inlineAlt, setInlineAlt] = useState("");
+  const [inlineCaption, setInlineCaption] = useState("");
+  const [inlineAlign, setInlineAlign] = useState<"left" | "center" | "right" | "full">("center");
+  const [inlineWidth, setInlineWidth] = useState(80);
+  const [draggedImageLine, setDraggedImageLine] = useState<number | null>(null);
   const [pendingInlineImage, setPendingInlineImage] = useState<{ url: string; alt: string } | null>(null);
   const selectionRef = useRef({ start: 0, end: 0 });
   const [faqText, setFaqText] = useState((post?.faqs ?? []).map(f => `${f.question} | ${f.answer}`).join("\n"));
@@ -72,6 +76,22 @@ export default function BlogEditor({ action, post }: Props) {
       insert(markup, selectionRef.current);
     }
     setPendingInlineImage(null);
+  }
+  function moveInlineImage(fromLine: number, toLine: number) {
+    if (fromLine === toLine) return;
+    const lines = content.split("\n");
+    const imageLineIndexes = [...content.matchAll(/^!\[[^\]]*\]\((https?:\/\/[^\s)]+|\/[^\s)]+)(?:\s+"[^"]*")?\)$/gm)]
+      .map(match => content.slice(0, match.index ?? 0).split("\n").length - 1);
+    const orderedIndexes = imageLineIndexes.map((index, order) => ({ index, order }));
+    const fromOrder = orderedIndexes.findIndex(item => item.index === fromLine - 1);
+    const toOrder = orderedIndexes.findIndex(item => item.index === toLine - 1);
+    if (fromOrder < 0 || toOrder < 0) return;
+    const imageLines = imageLineIndexes.map(index => lines[index]);
+    const [moved] = imageLines.splice(fromOrder, 1);
+    imageLines.splice(toOrder, 0, moved);
+    imageLineIndexes.forEach((index, order) => { lines[index] = imageLines[order]; });
+    setContent(lines.join("\n"));
+    setDraggedImageLine(null);
   }
   const placeholderCount = (content.match(/\[IMAGE PLACEHOLDER[^\]]*\]/g) || []).length;
   const inlineImages = useMemo(() => [...content.matchAll(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)(?:\s+"([^"]*)")?\)$/gm)].map(match => ({ alt: match[1], url: match[2], metadata: match[3] || "", line: content.slice(0, match.index ?? 0).split("\n").length })), [content]);
@@ -203,7 +223,7 @@ export default function BlogEditor({ action, post }: Props) {
           <label className="sm:col-span-2"><span className={labelClass}>Image width: {inlineAlign === "full" ? 100 : inlineWidth}%</span><input type="range" min="25" max="100" step="5" disabled={inlineAlign === "full"} value={inlineWidth} onChange={e=>setInlineWidth(Number(e.target.value))} className="w-full accent-violet-600"/><span className="mt-1 block text-xs text-slate-500">Choose how wide the image appears inside the article. Full width overrides this setting.</span></label>
         </div>{pendingInlineImage && <div className="mt-4 rounded-xl border border-violet-200 bg-white p-3"><div className="flex flex-col gap-3 sm:flex-row sm:items-center"><img src={pendingInlineImage.url} alt={pendingInlineImage.alt} className="h-28 w-40 rounded-lg border border-slate-200 bg-slate-50 object-contain"/><div className="min-w-0 flex-1"><p className="text-sm font-bold text-slate-900">Image uploaded — ready to insert</p><p className="mt-1 text-xs text-slate-600">{pendingInlineImage.alt}</p><a href={pendingInlineImage.url} target="_blank" rel="noreferrer" className="mt-1 block break-all text-xs text-violet-700 underline">Open uploaded image</a></div></div><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={()=>insertPendingInlineImage(false)} className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-bold text-white">Insert at selected position</button><button type="button" disabled={placeholderCount===0} onClick={()=>insertPendingInlineImage(true)} className="rounded-lg border border-violet-200 px-4 py-2 text-sm font-bold text-violet-800 disabled:opacity-40">Replace next placeholder ({placeholderCount})</button><button type="button" onClick={()=>setPendingInlineImage(null)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">Cancel</button></div></div>}</div>
         {activeTab==="write" ? <textarea id="blog-content" name="content" value={content} onChange={e=>{setContent(e.target.value);selectionRef.current={start:e.target.selectionStart,end:e.target.selectionEnd};}} onSelect={e=>{selectionRef.current={start:e.currentTarget.selectionStart,end:e.currentTarget.selectionEnd};}} onClick={e=>{selectionRef.current={start:e.currentTarget.selectionStart,end:e.currentTarget.selectionEnd};}} onKeyUp={e=>{selectionRef.current={start:e.currentTarget.selectionStart,end:e.currentTarget.selectionEnd};}} rows={24} className={inputClass+" font-mono leading-7"} placeholder={"Start with a helpful introduction...\n\n## Your first section\nWrite useful content here..."} /> : <div className="min-h-64 rounded-xl border border-slate-200 bg-white p-5"><p className="mb-4 text-xs font-bold uppercase tracking-wider text-slate-500">Live article preview</p><ArticleContent content={content}/></div>}
-        <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-slate-500"><span>{wordCount.toLocaleString()} words · {Math.max(1,Math.ceil(wordCount/220))} min estimated read</span><span>{headings.length} headings · {inlineImages.length} images · {placeholderCount} placeholders remaining</span></div>{inlineImages.length>0 && <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3"><p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Images currently in this article</p><div className="space-y-2">{inlineImages.map((image,index)=><div key={`${image.url}-${index}`} className="flex items-center gap-3 rounded-lg bg-slate-50 p-2"><img src={image.url} alt={image.alt} className="h-14 w-20 rounded object-contain bg-white"/><div className="min-w-0 flex-1"><p className="text-xs font-semibold text-slate-800">{image.alt}</p><p className="text-[11px] text-slate-500">Line {image.line}</p><a href={image.url} target="_blank" rel="noreferrer" className="block truncate text-[11px] text-violet-700 underline">Open image URL</a></div></div>)}</div></div>}
+        <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-slate-500"><span>{wordCount.toLocaleString()} words · {Math.max(1,Math.ceil(wordCount/220))} min estimated read</span><span>{headings.length} headings · {inlineImages.length} images · {placeholderCount} placeholders remaining</span></div>{inlineImages.length>0 && <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3"><p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Images currently in this article</p><div className="space-y-2">{inlineImages.map((image,index)=><div key={`${image.url}-${index}`} draggable onDragStart={() => setDraggedImageLine(image.line)} onDragOver={event => event.preventDefault()} onDrop={() => { if (draggedImageLine !== null) moveInlineImage(draggedImageLine, image.line); }} onDragEnd={() => setDraggedImageLine(null)} className={`flex cursor-grab items-center gap-3 rounded-lg border p-2 transition ${draggedImageLine === image.line ? "border-violet-400 bg-violet-50 opacity-60" : "border-transparent bg-slate-50 hover:border-violet-200"}`}><span aria-hidden="true" className="select-none text-slate-400">⠿</span><img src={image.url} alt={image.alt} className="h-14 w-20 rounded object-contain bg-white"/><div className="min-w-0 flex-1"><p className="text-xs font-semibold text-slate-800">{image.alt}</p><p className="text-[11px] text-slate-500">Line {image.line} · Drag to reorder</p><a href={image.url} target="_blank" rel="noreferrer" className="block truncate text-[11px] text-violet-700 underline">Open image URL</a></div></div>)}</div></div>}
         <p className="mt-2 text-xs text-slate-500">The preview shows how headings, text, links, and images will appear on the published article. Select the insertion position before uploading. HTML is not accepted.</p>
       </section>
 
