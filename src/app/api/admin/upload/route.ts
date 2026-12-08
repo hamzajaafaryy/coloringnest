@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { db } from "@/db";
+import { mediaAssets } from "@/db/schema";
 import { randomUUID } from "node:crypto";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { validateColoringSvg } from "@/lib/coloring/validateSvg";
@@ -257,6 +259,21 @@ export async function POST(request: Request) {
       // A failed variant must not leave an incomplete family or a successful URL.
       await Promise.allSettled(uploaded.map(path => fetch(`${url}/storage/v1/object/${BUCKET}/${path}`, { method: "DELETE", headers })));
       throw error;
+    }
+    try {
+      await db.insert(mediaAssets).values({
+        objectPath: paths[0],
+        originalName: file.name,
+        displayName: file.name.replace(/\\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || file.name,
+        altText: "",
+        mimeType: files[0].contentType,
+        sizeBytes: files[0].data.byteLength,
+        width: files[0].width || null,
+        height: files[0].height || null,
+      });
+    } catch (error) {
+      await Promise.allSettled(uploaded.map(path => fetch(`${url}/storage/v1/object/${BUCKET}/${path}`, { method: "DELETE", headers })));
+      throw new Error("The image was uploaded but could not be added to Media Library. Please apply the latest database migration and try again.");
     }
     const publicUrl = (path: string) => `${url}/storage/v1/object/public/${BUCKET}/${path}`;
     return NextResponse.json({
