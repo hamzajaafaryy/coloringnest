@@ -9,7 +9,8 @@ function inline(text: string) {
         : <a key={index} href={node.href} className="font-semibold text-[#59398a] underline underline-offset-4">{node.text}</a>;
       case "strong": return <strong key={index}>{node.text}</strong>;
       case "em": return <em key={index}>{node.text}</em>;
-      case "code": return <code key={index} className="rounded border border-[#2b2140]/15 bg-[#fff3d6] px-1.5 py-0.5 text-[0.9em] text-[#2b2140]">{node.text}</code>;
+      case "code": return <code key={index} className="rounded-lg border border-[#2b2140]/15 bg-[#fff3d6] px-2 py-1 text-[0.9em] text-[#2b2140]">{node.text}</code>;
+      case "mark": return <span key={index} className="rounded-md bg-[#fff0b8] px-1.5 py-0.5 font-semibold text-[#493515]">{node.text}</span>;
       default: return node.text;
     }
   });
@@ -20,7 +21,7 @@ export default function ArticleContent({ content }: { content: string }) {
     {parseArticleContent(content).map((block, index) => {
       if (block.type === "heading") {
         const Heading = `h${block.level}` as "h2" | "h3" | "h4" | "h5" | "h6";
-        return <Heading key={index} id={articleHeadingId(block.text)} className="mb-2 mt-8 scroll-mt-24 text-2xl font-black text-[#2b2140]">{inline(block.text)}</Heading>;
+        return <Heading key={index} id={articleHeadingId(block.text)} className={block.level === 2 ? "relative mb-4 mt-12 scroll-mt-24 rounded-2xl border border-[#7549b8]/15 border-l-[6px] border-l-[#7549b8] bg-gradient-to-r from-[#f4edff] via-white to-[#fff8df] px-5 py-4 text-[1.65rem] font-black leading-tight tracking-tight text-[#2b2140] shadow-[0_8px_24px_rgba(89,57,138,.07)] sm:px-6 sm:py-5 sm:text-3xl" : "mb-3 mt-8 scroll-mt-24 flex items-start gap-2 text-xl font-extrabold leading-snug text-[#59398a] sm:text-2xl before:mt-2 before:inline-block before:h-2.5 before:w-2.5 before:shrink-0 before:rounded-full before:bg-[#f2b928] before:shadow-[0_0_0_4px_rgba(242,185,40,.18)]"}>{inline(block.text)}</Heading>;
       }
       if (block.type === "image") {
         const alignment = block.align ?? "center";
@@ -42,7 +43,7 @@ export default function ArticleContent({ content }: { content: string }) {
           : <ul key={index} className="list-disc space-y-2 pl-6">{items}</ul>;
       }
       if (block.type === "code") return <pre key={index} className="overflow-x-auto rounded-xl bg-slate-100 p-4 text-sm"><code>{block.text}</code></pre>;
-      return <p key={index}>{inline(block.text)}</p>;
+      return <p key={index} className="text-[1.0rem] leading-8 text-[#514761] sm:text-[1.075rem] sm:leading-[2.05]">{inline(block.text)}</p>;
     })}
   </div>;
 }
