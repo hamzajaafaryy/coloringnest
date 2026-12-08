@@ -1,5 +1,5 @@
 export type ArticleInline =
-  | { type: "text" | "strong" | "em" | "code"; text: string }
+  | { type: "text" | "strong" | "em" | "code" | "mark"; text: string }
   | { type: "link"; text: string; href: string };
 
 export type ArticleBlock =
@@ -29,7 +29,7 @@ export function safeArticleHref(value: string): string | null {
 // rendered as React text, never injected HTML or executable article content.
 export function parseArticleInline(text: string): ArticleInline[] {
   const nodes: ArticleInline[] = [];
-  const pattern = /\[([^\]\n]+)\]\(([^\s)]+)\)|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|`([^`\n]+)`/g;
+  const pattern = /\[([^\]\n]+)\]\(([^\s)]+)\)|\*\*([^*\n]+)\*\*|==([^=\n]+)==|\*([^*\n]+)\*|`([^`\n]+)`/g;
   let cursor = 0;
   for (const match of text.matchAll(pattern)) {
     if (match.index > cursor) nodes.push({ type: "text", text: text.slice(cursor, match.index) });
