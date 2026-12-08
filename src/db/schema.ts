@@ -217,3 +217,22 @@ export const coloringSheets = pgTable("coloring_sheets", {
 }, (table) => [
   index("coloring_sheets_page_order_idx").on(table.coloringPageId, table.sortOrder),
 ]);
+
+
+// Central media inventory for admin uploads.
+export const mediaAssets = pgTable("media_assets", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  objectPath: text("object_path").notNull(),
+  originalName: text("original_name").notNull(),
+  displayName: text("display_name").notNull(),
+  altText: text("alt_text").notNull().default(""),
+  mimeType: text("mime_type").notNull(),
+  sizeBytes: bigint("size_bytes", { mode: "number" }).notNull(),
+  width: bigint("width", { mode: "number" }),
+  height: bigint("height", { mode: "number" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("media_assets_object_path_unique").on(table.objectPath),
+  index("media_assets_created_at_idx").on(table.createdAt),
+]);
