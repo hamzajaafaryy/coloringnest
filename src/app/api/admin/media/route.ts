@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { blogPosts, categories, coloringPages, mediaAssets } from "@/db/schema";
+import { blogPosts, categories, coloringPages, coloringSheets, mediaAssets } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { coloringImagePaths } from "@/lib/coloring-image-assets";
 
@@ -64,14 +64,16 @@ async function syncStorageInventory() {
 
 async function usageFor(path: string) {
   const url = publicUrl(path);
-  const [posts, pages, cats] = await Promise.all([
+  const [posts, pages, sheets, cats] = await Promise.all([
     db.select({ title: blogPosts.title, slug: blogPosts.slug, featuredImage: blogPosts.featuredImage, ogImage: blogPosts.ogImage, content: blogPosts.content }).from(blogPosts),
     db.select({ title: coloringPages.title, slug: coloringPages.slug, imageUrl: coloringPages.imageUrl, svgUrl: coloringPages.svgUrl }).from(coloringPages),
+    db.select({ title: coloringSheets.title, imageUrl: coloringSheets.imageUrl, svgUrl: coloringSheets.svgUrl }).from(coloringSheets),
     db.select({ name: categories.name, slug: categories.slug, imageUrl: categories.imageUrl }).from(categories),
   ]);
   const usedIn = [
     ...posts.filter(x => [x.featuredImage, x.ogImage, x.content].some(v => v?.includes(path) || v?.includes(url))).map(x => ({ type: "Blog article", title: x.title, href: x.slug ? `/blog/${x.slug}/` : undefined })),
     ...pages.filter(x => [x.imageUrl, x.svgUrl].some(v => v?.includes(path) || v?.includes(url))).map(x => ({ type: "Coloring page", title: x.title, href: x.slug ? `/coloring-pages/${x.slug}/` : undefined })),
+    ...sheets.filter(x => [x.imageUrl, x.svgUrl].some(v => v?.includes(path) || v?.includes(url))).map(x => ({ type: "Coloring sheet", title: x.title })),
     ...cats.filter(x => x.imageUrl?.includes(path) || x.imageUrl?.includes(url)).map(x => ({ type: "Category", title: x.name, href: x.slug ? `/coloring-pages/category/${x.slug}/` : undefined })),
   ];
   return usedIn;
