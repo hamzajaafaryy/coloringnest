@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { blogPosts, categories, coloringPages, mediaAssets } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
@@ -19,6 +19,49 @@ function publicUrl(path: string) {
   const { url } = config();
   return `${url}/storage/v1/object/public/${BUCKET}/${path}`;
 }
+async function syncStorageInventory() {
+  const { url, key } = config();
+  const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
+  const discovered: { path: string; metadata: Record<string, unknown> }[] = [];
+  async function walk(prefix: string, depth: number) {
+    if (depth > 8) return;
+    let offset = 0;
+    while (true) {
+      const response = await fetch(`${url}/storage/v1/object/list/${BUCKET}`, {
+        method: "POST", headers,
+        body: JSON.stringify({ prefix, limit: 1000, offset, sortBy: { column: "name", order: "asc" } }),
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Could not scan Supabase Storage.");
+      const rows = await response.json() as Array<{ name: string; id?: string | null; metadata?: Record<string, unknown> | null }>;
+      for (const row of rows) {
+        const path = prefix ? `${prefix}/${row.name}` : row.name;
+        if (!row.id && !row.metadata) await walk(path, depth + 1);
+        else discovered.push({ path, metadata: row.metadata || {} });
+      }
+      if (rows.length < 1000) break;
+      offset += rows.length;
+    }
+  }
+  await walk("", 0);
+  for (const file of discovered) {
+    const name = file.path.split("/").pop() || file.path;
+    const metadata = file.metadata;
+    const size = Number(metadata.size ?? metadata.contentLength ?? 0);
+    const mime = String(metadata.mimetype ?? metadata.contentType ?? (name.endsWith(".svg") ? "image/svg+xml" : "application/octet-stream"));
+    await db.insert(mediaAssets).values({
+      objectPath: file.path,
+      originalName: name,
+      displayName: name.replace(/\\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || name,
+      altText: "",
+      mimeType: mime,
+      sizeBytes: Number.isFinite(size) ? size : 0,
+      width: Number(metadata.width) || null,
+      height: Number(metadata.height) || null,
+    }).onConflictDoNothing();
+  }
+}
+
 async function usageFor(path: string) {
   const url = publicUrl(path);
   const [posts, pages, cats] = await Promise.all([
@@ -37,6 +80,7 @@ async function usageFor(path: string) {
 export async function GET() {
   if (!(await isAdminAuthenticated())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
+    await syncStorageInventory();
     const rows = await db.select().from(mediaAssets).orderBy(desc(mediaAssets.createdAt));
     const items = await Promise.all(rows.map(async row => ({ ...row, url: publicUrl(row.objectPath), usedIn: await usageFor(row.objectPath) })));
     return NextResponse.json({ items });
