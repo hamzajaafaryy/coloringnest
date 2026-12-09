@@ -37,8 +37,9 @@ export function parseArticleInline(text: string): ArticleInline[] {
       const href = safeArticleHref(match[2]);
       nodes.push(href ? { type: "link", text: match[1], href } : { type: "text", text: match[1] });
     } else if (match[3] !== undefined) nodes.push({ type: "strong", text: match[3] });
-    else if (match[4] !== undefined) nodes.push({ type: "em", text: match[4] });
-    else nodes.push({ type: "code", text: match[5] });
+    else if (match[5] !== undefined) nodes.push({ type: "em", text: match[5] });
+    else if (match[6] !== undefined) nodes.push({ type: "code", text: match[6] });
+    else if (match[4] !== undefined) nodes.push({ type: "mark", text: match[4] });
     cursor = match.index + match[0].length;
   }
   if (cursor < text.length) nodes.push({ type: "text", text: text.slice(cursor) });
@@ -75,11 +76,16 @@ export function parseArticleContent(content: string): ArticleBlock[] {
     if (image) {
       const src = safeArticleHref(image[2]);
       if (src) {
-        const metadata = (image[3] || "").split("|");
-        const align = ["left", "center", "right", "full"].includes(metadata[1]) ? metadata[1] as "left" | "center" | "right" | "full" : "center";
-        const widthValue = Number(metadata[2] || 100);
-        const width = Number.isFinite(widthValue) ? Math.min(100, Math.max(25, widthValue)) : 100;
-        blocks.push({ type: "image", alt: image[1] || "Article illustration", src, caption: metadata[0] || undefined, align, width });
+        const base = { type: "image" as const, alt: image[1] || "Article illustration", src };
+        if (image[3]) {
+          const metadata = image[3].split("|");
+          const align = ["left", "center", "right", "full"].includes(metadata[1]) ? metadata[1] as "left" | "center" | "right" | "full" : "center";
+          const widthValue = Number(metadata[2] || 100);
+          const width = Number.isFinite(widthValue) ? Math.min(100, Math.max(25, widthValue)) : 100;
+          blocks.push({ ...base, caption: metadata[0] || undefined, align, width });
+        } else {
+          blocks.push(base);
+        }
       }
       index++;
       continue;
