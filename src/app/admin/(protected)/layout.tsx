@@ -66,6 +66,12 @@ export default async function AdminProtectedLayout({
       accent: "bg-amber-100 text-amber-700",
     },
     {
+      href: "/admin/media/",
+      label: "Media Library",
+      icon: Images,
+      accent: "bg-violet-100 text-violet-700",
+    },
+    {
       href: "/admin/blog/",
       label: "Blog",
       icon: BookOpen,
