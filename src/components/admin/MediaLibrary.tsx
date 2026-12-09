@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ImagePlus, Search, Trash2, Save, RefreshCw, ExternalLink } from "lucide-react";
 import { prepareImageFile } from "@/lib/image-upload";
 
@@ -18,7 +18,7 @@ export default function MediaLibrary() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const load = useCallback(async () => {
+  async function load() {
     setBusy(true); setError("");
     try {
       const response = await fetch("/api/admin/media", { cache: "no-store", credentials: "same-origin" });
@@ -27,8 +27,20 @@ export default function MediaLibrary() {
       setItems(data.items || []);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not load media."); }
     finally { setBusy(false); }
+  }
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/media", { cache: "no-store", credentials: "same-origin" })
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load media library.");
+        return data.items || [];
+      })
+      .then(data => { if (active) setItems(data); })
+      .catch(e => { if (active) setError(e instanceof Error ? e.message : "Could not load media."); })
+      .finally(() => { if (active) setBusy(false); });
+    return () => { active = false; };
   }, []);
-  useEffect(() => { void load(); }, [load]);
   const filtered = useMemo(() => items.filter(item => [item.displayName, item.originalName, item.altText, item.objectPath].join(" ").toLowerCase().includes(query.toLowerCase())), [items, query]);
 
   async function upload(file?: File) {
