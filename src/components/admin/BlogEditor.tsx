@@ -147,7 +147,7 @@ export default function BlogEditor({ action, post }: Props) {
       setContent(sectionMarkdown);
       setExcerpt(typeof data.excerpt === "string" ? data.excerpt : "");
       setSeoTitle(typeof seo.title === "string" ? seo.title : "");
-      setSeoDescription(typeof seo.description === "string" ? seo.description : "");
+      setSeoDescription(typeof seo.description === "string" ? seo.description.slice(0, 160) : "");
       setFocusKeyword(typeof seo.focusKeyword === "string" ? seo.focusKeyword : "");
       setSecondaryKeywords(Array.isArray(seo.secondaryKeywords) ? seo.secondaryKeywords.join(", ") : "");
       setFaqText(faqRows.map((faq: any) => `${faq.question.trim()} | ${faq.answer.trim()}`).join("\n"));
@@ -164,7 +164,7 @@ export default function BlogEditor({ action, post }: Props) {
       setField("ogDescription", typeof seo.ogDescription === "string" ? seo.ogDescription : "");
       const noIndex = document.querySelector<HTMLInputElement>('[name="noIndex"]');
       if (noIndex) noIndex.checked = seo.noIndex === true;
-      setJsonMessage(`Imported ${data.sections.length} sections and ${faqRows.length} FAQs. Add your images manually in the image fields and article body, then review before saving.`);
+      setJsonMessage(`Imported ${data.sections.length} sections and ${faqRows.length} FAQs.${typeof seo.description === "string" && seo.description.length > 160 ? " SEO description was shortened to 160 characters." : ""} Add your images manually in the image fields and article body, then review before saving.`);
       setActiveTab("write");
     } catch (error) {
       setJsonError(error instanceof Error ? error.message : "Could not import this JSON.");
