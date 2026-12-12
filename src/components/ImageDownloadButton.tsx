@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Download, Check } from "lucide-react";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 export default function ImageDownloadButton({ imageUrl, slug }: { imageUrl: string; slug: string }) {
   const [busy, setBusy] = useState(false);
@@ -26,6 +27,7 @@ export default function ImageDownloadButton({ imageUrl, slug }: { imageUrl: stri
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      trackAnalyticsEvent("download", { file_type: extension, file_name: `${slug}.${extension}`, content_id: slug, method: "download_button" });
       setDone(true);
       setTimeout(() => setDone(false), 2500);
     } catch {
