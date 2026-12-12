@@ -165,7 +165,39 @@ function validatePublishableBlogPost(formData: FormData, published: boolean) {
 function blogFaqs(formData: FormData) {
   const raw = String(formData.get("faqsText") ?? "");
   if (raw.length > 20000) throw new Error("FAQ content is too large.");
-  return raw.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean).map((line) => {
+  if (!raw.trim()) return [];
+
+  // New editor payloads use JSON so punctuation and line breaks inside answers
+  // cannot merge separate FAQ entries.
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    // Backward compatibility for articles/forms saved with the legacy
+    // "Question | Answer" format.
+  }
+
+  if (Array.isArray(parsed)) {
+    return parsed.map((item: unknown, index: number) => {
+      if (!item || typeof item !== "object") {
+        throw new Error(`FAQ ${index + 1} must contain a question and an answer.`);
+      }
+      const faq = item as { question?: unknown; answer?: unknown };
+      if (typeof faq.question !== "string" || typeof faq.answer !== "string") {
+        throw new Error(`FAQ ${index + 1} must contain a question and an answer.`);
+      }
+      const question = faq.question.trim();
+      const answer = faq.answer.trim();
+      if (!question || !answer) {
+        throw new Error(`FAQ ${index + 1} needs both a question and an answer.`);
+      }
+      return { question, answer };
+    });
+  }
+
+  // Legacy fallback: one FAQ per line, with the first pipe separating
+  // its question from its answer. Use a real newline matcher.
+  return raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line) => {
     const separator = line.indexOf("|");
     if (separator < 1) throw new Error("Each FAQ must use: Question | Answer");
     const question = line.slice(0, separator).trim();
@@ -174,7 +206,6 @@ function blogFaqs(formData: FormData) {
     return { question, answer };
   });
 }
-
 function optionalCanonical(formData: FormData) {
   const value = text(formData, "canonicalUrl");
   if (!value) return null;
