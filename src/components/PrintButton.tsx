@@ -2,6 +2,7 @@
 
 import { Printer } from "lucide-react";
 import { useState } from "react";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 interface PrintButtonProps {
   title: string;
@@ -16,11 +17,11 @@ export default function PrintButton({ title, imageUrl }: PrintButtonProps) {
     setError(false);
     try {
       if (imageUrl) {
-        // Cache the print source before switching the picture element to print media.
         const image = new Image();
         image.src = imageUrl;
         await image.decode();
       }
+      trackAnalyticsEvent("print", { content_name: title, method: "print_button" });
       window.print();
     } catch { setError(true); }
     finally { setBusy(false); }
