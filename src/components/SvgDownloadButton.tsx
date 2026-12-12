@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Download, Check } from "lucide-react";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 export default function SvgDownloadButton({ svgContent, slug }: { svgContent: string; slug: string }) {
   const [done, setDone] = useState(false);
@@ -14,6 +15,7 @@ export default function SvgDownloadButton({ svgContent, slug }: { svgContent: st
       link.href = url; link.download = `${slug}.svg`;
       document.body.appendChild(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      trackAnalyticsEvent("download", { file_type: "svg", file_name: `${slug}.svg`, content_id: slug, method: "download_button" });
       setDone(true); setTimeout(() => setDone(false), 2500);
     } catch { setError(true); }
   }

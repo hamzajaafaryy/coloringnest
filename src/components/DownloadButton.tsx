@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Download, Check } from "lucide-react";
 import { downloadSvgAsPng } from "@/lib/coloring/svgUtils";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 interface DownloadButtonProps {
   slug: string;
@@ -21,7 +22,6 @@ export default function DownloadButton({ slug, svgContent, title }: DownloadButt
     setError(false);
     const tempDiv = document.createElement("div");
     try {
-      // Create hidden element to render SVG
       tempDiv.style.position = "absolute";
       tempDiv.style.left = "-9999px";
       tempDiv.innerHTML = svgContent;
@@ -29,6 +29,7 @@ export default function DownloadButton({ slug, svgContent, title }: DownloadButt
 
       const filename = `${slug}-coloring-page.png`;
       await downloadSvgAsPng(tempDiv, filename, 3);
+      trackAnalyticsEvent("download", { file_type: "png", file_name: filename, content_id: slug, content_name: title, method: "download_button" });
 
       setCompleted(true);
       setTimeout(() => setCompleted(false), 2500);

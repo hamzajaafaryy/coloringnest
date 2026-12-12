@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { canvasPngBlob, downloadBlob } from "@/lib/coloring/download";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 import {
   PaintBucket,
   Brush,
@@ -409,6 +410,7 @@ export default function ColoringEditor({ slug, title, svgContent, imageUrl }: Co
     setDownloading(true);
     try {
       downloadBlob(await canvasPngBlob(canvas), `${slug}-colored.png`);
+      trackAnalyticsEvent("download", { file_type: "png", file_name: `${slug}-colored.png`, content_id: slug, content_name: title, method: "color_online_editor" });
     } catch {
       setEditorError("The colored picture could not be downloaded. Please try again.");
     } finally {
