@@ -96,7 +96,7 @@ export default function BlogEditor({ action, post }: Props) {
   const placeholderCount = (content.match(/\[IMAGE PLACEHOLDER[^\]]*\]/g) || []).length;
   const inlineImages = useMemo(() => [...content.matchAll(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)(?:\s+"([^"]*)")?\)$/gm)].map(match => ({ alt: match[1], url: match[2], metadata: match[3] || "", line: content.slice(0, match.index ?? 0).split("\n").length })), [content]);
   const faqCount = faqs.filter(f => f.question.trim() && f.answer.trim()).length;
-  const serializedFaqs = faqs.filter(f => f.question.trim() && f.answer.trim()).map(f => `${f.question.trim()} | ${f.answer.trim()}`).join("\\n");
+  const serializedFaqs = faqs.filter(f => f.question.trim() && f.answer.trim()).map(f => `${f.question.trim()} | ${f.answer.trim()}`).join("\n");
   const autoSeoTitle = title ? (title.length <= 60 ? title : title.slice(0, 57).trimEnd() + "...") : "";
   function applyBlogJson() {
     setJsonError(""); setJsonMessage("");
