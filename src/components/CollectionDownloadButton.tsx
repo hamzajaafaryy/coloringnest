@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import type { ColoringSheet } from "@/lib/coloring-sheets";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 export default function CollectionDownloadButton({ sheets, slug, label = "Download all PDF" }: { sheets: ColoringSheet[]; slug: string; label?: string }) {
   const [busy, setBusy] = useState(false);
@@ -44,10 +45,10 @@ export default function CollectionDownloadButton({ sheets, slug, label = "Downlo
       }
       const bytes = await pdf.save();
       const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
-      const link = document.createElement("a");
-      link.href = url; link.download = `${slug}-${paper}.pdf`;
+      const link = document.createElement("a"); link.href = url; link.download = `${slug}-${paper}.pdf`;
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
+      trackAnalyticsEvent("download", { file_type: "pdf", file_name: `${slug}-${paper}.pdf`, content_id: slug, items_count: sheets.length, paper_size: paper, method: "download_button" });
       setStatus("PDF ready. Check your downloads.");
     } catch (error) {
       console.error("PDF preparation failed", error);
