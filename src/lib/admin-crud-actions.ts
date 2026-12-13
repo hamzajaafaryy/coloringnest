@@ -71,6 +71,22 @@ function coloringPageSectionFields(formData: FormData) {
   return fields;
 }
 
+function coloringPageFaqs(formData: FormData) {
+  const raw = String(formData.get("faqsJson") ?? "[]");
+  if (raw.length > 20000) throw new Error("FAQ content is too large.");
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); }
+  catch { throw new Error("FAQ JSON is invalid. Re-import the JSON or clear the FAQ list."); }
+  if (!Array.isArray(parsed)) throw new Error("FAQs must be a JSON array.");
+  return parsed.map((item: unknown, index: number) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) throw new Error("FAQ " + (index + 1) + " must contain a question and answer.");
+    const faq = item as { question?: unknown; answer?: unknown };
+    if (typeof faq.question !== "string" || typeof faq.answer !== "string" || !faq.question.trim() || !faq.answer.trim()) {
+      throw new Error("FAQ " + (index + 1) + " must contain both a question and an answer.");
+    }
+    return { question: faq.question.trim(), answer: faq.answer.trim() };
+  });
+}
 function slugify(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 180);
 }
@@ -230,6 +246,7 @@ export async function createColoringPage(formData: FormData) {
   await requireAdmin();
   const title = text(formData, "title"); if (!title) return;
   const sheets = collectionInput(formData);
+  const pageFaqs = coloringPageFaqs(formData);
   const published = checkbox(formData, "isPublished");
   const categoryId = selectedCategoryId(formData);
   const slug = normalizedSlug(formData, title);
@@ -239,6 +256,7 @@ export async function createColoringPage(formData: FormData) {
   await db.transaction(async tx => {
   const [created] = await tx.insert(coloringPages).values({ title, slug, description: text(formData, "description"), ...coloringPageSectionFields(formData), categoryId, imageUrl: text(formData, "imageUrl"), svgUrl: text(formData, "svgUrl"), svgContent: text(formData, "svgContent") ? sanitizeSvg(text(formData, "svgContent")!) : null, seoTitle: text(formData, "seoTitle"), seoDescription: text(formData, "seoDescription"), isPublished: published, altText: text(formData, "altText"), tags: list(formData, "tags"), ageRange: text(formData, "ageRange"), difficulty: text(formData, "difficulty"), featured: checkbox(formData, "featured"), popular: checkbox(formData, "popular"), publishedAt: published ? new Date() : null }).returning({ id: coloringPages.id });
     if (sheets.length) await tx.insert(coloringSheets).values(sheets.map((sheet, sortOrder) => ({ ...sheet, imageUrl: sheet.imageUrl!, coloringPageId: created.id, sortOrder })));
+    if (pageFaqs.length) await tx.insert(faqs).values(pageFaqs.map((faq, sortOrder) => ({ ...faq, coloringPageId: created.id, sortOrder: sortOrder + 1 })));
   });
   revalidatePath("/"); revalidatePath("/coloring-pages/"); revalidatePath("/sitemap.xml"); redirect("/admin/coloring-pages/");
 }
