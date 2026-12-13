@@ -17,6 +17,7 @@ export default function ColoringPageJsonImporter({ categories }: { categories: C
   const [json, setJson] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [faqJson, setFaqJson] = useState("[]");
 
   function importJson() {
     setError("");
@@ -89,7 +90,7 @@ export default function ColoringPageJsonImporter({ categories }: { categories: C
 
     const category = getValue(data, "category");
     const categoryId = getValue(data, "categoryId");
-    const categorySelect = form.elements.namedItem("categoryId") as HTMLSelectElement | null;
+    const categorySelect = form.elements.namedItem("categoryId") as unknown as HTMLSelectElement | null;
     let categoryMissing = false;
     if (categorySelect && (category || categoryId)) {
       const match = categoryId !== undefined
@@ -104,16 +105,19 @@ export default function ColoringPageJsonImporter({ categories }: { categories: C
       } else categoryMissing = true;
     }
 
+    if (Array.isArray(data.faqs)) setFaqJson(JSON.stringify(data.faqs));
+
     const notes = [
       `تم استيراد ${imported} حقل. راجع المعلومات قبل الحفظ.`,
       categoryMissing ? "Category ما تطابقتش مع التصنيفات الموجودة؛ اختارها يدوياً." : "",
       data.imageUrl || data.svgUrl ? "رفع الصور من خانات Image Upload؛ روابط الصور داخل JSON ما كتترفعش تلقائياً." : "",
-      Array.isArray(data.faqs) ? "FAQ ما كيتحفظش من هاد الفورم حالياً." : "",
     ].filter(Boolean);
     setMessage(notes.join(" "));
   }
 
   return (
+    <>
+    <input type="hidden" name="faqsJson" value={faqJson} readOnly />
     <section className="space-y-3 rounded-2xl border-2 border-violet-200 bg-violet-50/60 p-5">
       <div>
         <h2 className="text-lg font-black text-violet-950">Import coloring page JSON</h2>
@@ -132,5 +136,6 @@ export default function ColoringPageJsonImporter({ categories }: { categories: C
       {message && <p role="status" className="text-sm font-semibold text-violet-900">{message}</p>}
       <button type="button" onClick={importJson} disabled={!json.trim()} className="rounded-xl bg-violet-700 px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Import JSON into fields</button>
     </section>
+    </>
   );
 }
