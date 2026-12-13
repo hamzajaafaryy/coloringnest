@@ -78,7 +78,7 @@ export default function ColoringPageJsonImporter({ categories }: { categories: C
       if (value === undefined || value === null || (Array.isArray(value) && !value.length)) continue;
       const control = form.elements.namedItem(name);
       if (!control || !("value" in control)) continue;
-      const element = control as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      const element = control as unknown as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
       if (Array.isArray(value)) element.value = name === "tags" ? value.map(String).join(", ") : value.map(String).join("\n");
       else if (typeof value === "string" || typeof value === "number") element.value = String(value);
       else continue;
