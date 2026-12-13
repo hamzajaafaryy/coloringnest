@@ -4,14 +4,11 @@ import { useState } from "react";
 
 type CategoryOption = { id: number; name: string };
 
-function readPath(source: Record<string, unknown>, key: string, nested?: string) {
-  const value = source[key];
-  if (value !== undefined) return value;
-  if (nested) {
-    const parent = source[nested];
-    if (parent && typeof parent === "object" && !Array.isArray(parent)) {
-      return (parent as Record<string, unknown>)[key];
-    }
+function getValue(source: Record<string, unknown>, key: string) {
+  if (source[key] !== undefined) return source[key];
+  const seo = source.seo;
+  if (seo && typeof seo === "object" && !Array.isArray(seo)) {
+    return (seo as Record<string, unknown>)[key];
   }
   return undefined;
 }
@@ -36,43 +33,49 @@ export default function ColoringPageJsonImporter({ categories }: { categories: C
       return;
     }
 
-    const root = parsed as Record<string, unknown>;
-    const data = root.seo && typeof root.seo === "object" && !Array.isArray(root.seo)
-      ? root.seo as Record<string, unknown>
-      : root;
+    const data = parsed as Record<string, unknown>;
     const form = document.getElementById("new-coloring-page-form") as HTMLFormElement | null;
     if (!form) {
       setError("ما قدرناش نلقاو الفورم.");
       return;
     }
 
+    const learning = data.learningActivity && typeof data.learningActivity === "object" && !Array.isArray(data.learningActivity)
+      ? data.learningActivity as Record<string, unknown> : {};
+    const makeItYourOwn = data.makeItYourOwn && typeof data.makeItYourOwn === "object" && !Array.isArray(data.makeItYourOwn)
+      ? data.makeItYourOwn as Record<string, unknown> : {};
+    const rawTags = getValue(data, "tags");
+    const rawKeywords = getValue(data, "keywords");
+    const tagValues = [
+      ...(Array.isArray(rawTags) ? rawTags : typeof rawTags === "string" ? rawTags.split(",") : []),
+      ...(Array.isArray(rawKeywords) ? rawKeywords : []),
+      ...(typeof getValue(data, "primaryKeyword") === "string" ? [getValue(data, "primaryKeyword") as string] : []),
+    ].map(value => String(value).trim()).filter(Boolean);
     const fields: Record<string, unknown> = {
-      title: readPath(data, "title"),
-      slug: readPath(data, "slug"),
-      altText: readPath(data, "altText", "seo"),
-      description: readPath(data, "description"),
-      imageUrl: readPath(data, "imageUrl"),
-      svgUrl: readPath(data, "svgUrl"),
-      svgContent: readPath(data, "svgContent"),
-      seoTitle: readPath(data, "seoTitle"),
-      seoDescription: readPath(data, "seoDescription"),
-      tags: readPath(data, "tags"),
-      ageRange: readPath(data, "ageRange"),
-      difficulty: readPath(data, "difficulty"),
-      meetYourColoringPage: readPath(data, "meetYourColoringPage"),
-      whatYoullNeed: readPath(data, "whatYoullNeed"),
-      funColoringIdeas: readPath(data, "funColoringIdeas"),
-      learningActivityTitle: readPath(data, "learningActivityTitle") ?? (data.learningActivity as Record<string, unknown> | undefined)?.title,
-      learningActivityDescription: readPath(data, "learningActivityDescription") ?? (data.learningActivity as Record<string, unknown> | undefined)?.description,
-      learningActivityActivity: readPath(data, "learningActivityActivity") ?? (data.learningActivity as Record<string, unknown> | undefined)?.activity,
-      makeItYourOwnDescription: readPath(data, "makeItYourOwnDescription") ?? (data.makeItYourOwn as Record<string, unknown> | undefined)?.description,
-      makeItYourOwnChallenge: readPath(data, "makeItYourOwnChallenge") ?? (data.makeItYourOwn as Record<string, unknown> | undefined)?.challenge,
-      printingTips: readPath(data, "printingTips"),
+      title: getValue(data, "title"),
+      slug: getValue(data, "slug"),
+      altText: getValue(data, "altText"),
+      description: getValue(data, "description"),
+      svgContent: getValue(data, "svgContent"),
+      seoTitle: getValue(data, "seoTitle"),
+      seoDescription: getValue(data, "seoDescription"),
+      tags: tagValues.length ? [...new Set(tagValues)] : undefined,
+      ageRange: getValue(data, "ageRange"),
+      difficulty: getValue(data, "difficulty"),
+      meetYourColoringPage: getValue(data, "meetYourColoringPage"),
+      whatYoullNeed: getValue(data, "whatYoullNeed"),
+      funColoringIdeas: getValue(data, "funColoringIdeas"),
+      learningActivityTitle: getValue(data, "learningActivityTitle") ?? learning.title,
+      learningActivityDescription: getValue(data, "learningActivityDescription") ?? learning.description,
+      learningActivityActivity: getValue(data, "learningActivityActivity") ?? learning.activity,
+      makeItYourOwnDescription: getValue(data, "makeItYourOwnDescription") ?? makeItYourOwn.description,
+      makeItYourOwnChallenge: getValue(data, "makeItYourOwnChallenge") ?? makeItYourOwn.challenge,
+      printingTips: getValue(data, "printingTips"),
     };
 
     let imported = 0;
     for (const [name, value] of Object.entries(fields)) {
-      if (value === undefined || value === null) continue;
+      if (value === undefined || value === null || (Array.isArray(value) && !value.length)) continue;
       const control = form.elements.namedItem(name);
       if (!control || !("value" in control)) continue;
       const element = control as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -84,10 +87,11 @@ export default function ColoringPageJsonImporter({ categories }: { categories: C
       imported++;
     }
 
-    const category = readPath(data, "category");
-    const categoryId = readPath(data, "categoryId");
+    const category = getValue(data, "category");
+    const categoryId = getValue(data, "categoryId");
     const categorySelect = form.elements.namedItem("categoryId") as HTMLSelectElement | null;
-    if (categorySelect) {
+    let categoryMissing = false;
+    if (categorySelect && (category || categoryId)) {
       const match = categoryId !== undefined
         ? categories.find(item => String(item.id) === String(categoryId))
         : typeof category === "string"
@@ -97,19 +101,23 @@ export default function ColoringPageJsonImporter({ categories }: { categories: C
         categorySelect.value = String(match.id);
         categorySelect.dispatchEvent(new Event("change", { bubbles: true }));
         imported++;
-      } else if (category || categoryId) {
-        setMessage("تم استيراد الحقول، ولكن Category ما تطابقتش مع التصنيفات الموجودة. اختارها يدوياً.");
-      }
+      } else categoryMissing = true;
     }
 
-    if (!message) setMessage(`تم استيراد ${imported} حقل. راجع المعلومات والصور قبل الحفظ.`);
+    const notes = [
+      `تم استيراد ${imported} حقل. راجع المعلومات قبل الحفظ.`,
+      categoryMissing ? "Category ما تطابقتش مع التصنيفات الموجودة؛ اختارها يدوياً." : "",
+      data.imageUrl || data.svgUrl ? "رفع الصور من خانات Image Upload؛ روابط الصور داخل JSON ما كتترفعش تلقائياً." : "",
+      Array.isArray(data.faqs) ? "FAQ ما كيتحفظش من هاد الفورم حالياً." : "",
+    ].filter(Boolean);
+    setMessage(notes.join(" "));
   }
 
   return (
     <section className="space-y-3 rounded-2xl border-2 border-violet-200 bg-violet-50/60 p-5">
       <div>
         <h2 className="text-lg font-black text-violet-950">Import coloring page JSON</h2>
-        <p className="mt-1 text-sm text-violet-800">Paste the JSON generated for this coloring page, then import it to fill the form below. Images can still be uploaded using the image fields.</p>
+        <p className="mt-1 text-sm text-violet-800">Paste the complete JSON object, then import it to fill the form below. Upload the coloring image and SVG separately using the upload fields.</p>
       </div>
       <textarea
         value={json}
@@ -117,7 +125,7 @@ export default function ColoringPageJsonImporter({ categories }: { categories: C
         rows={9}
         spellCheck={false}
         aria-label="Coloring page JSON"
-        placeholder={'Paste your complete JSON object here…'}
+        placeholder="Paste your complete JSON object here…"
         className="w-full rounded-xl border border-violet-200 bg-white p-3 font-mono text-xs"
       />
       {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
