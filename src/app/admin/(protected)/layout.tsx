@@ -36,6 +36,12 @@ export default async function AdminProtectedLayout({
 
   const navigation = [
     {
+      href: "/admin/seo-assistant/",
+      label: "SEO Assistant",
+      icon: Sparkles,
+      accent: "bg-violet-100 text-violet-700",
+    },
+    {
       href: "/admin/dashboard/",
       label: "Dashboard",
       icon: LayoutDashboard,
