@@ -1,4 +1,5 @@
 import CollectionSheetsField from "@/components/admin/CollectionSheetsField";
+import ColoringPageJsonImporter from "@/components/admin/ColoringPageJsonImporter";
 import Link from "next/link";
 import { db } from "@/db";
 import { categories } from "@/db/schema";
@@ -14,7 +15,9 @@ export default async function NewColoringPage() {
 
   return (
     <AdminShell title="New Coloring Page" description="Add a page with optimized images and complete SEO metadata.">
-      <form action={createColoringPage} className="space-y-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <form id="new-coloring-page-form" action={createColoringPage} className="space-y-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <ColoringPageJsonImporter categories={categoryRows} />
+
         <section className="grid gap-5 md:grid-cols-2">
           <Field label="Title" name="title" required placeholder="Unicorn Rainbow Coloring Page" />
           <Field label="Slug" name="slug" placeholder="unicorn-rainbow-coloring-page" />
