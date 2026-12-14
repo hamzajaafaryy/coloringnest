@@ -18,6 +18,7 @@ import CategoryCard from "@/components/CategoryCard";
 import ColoringGrid from "@/components/ColoringGrid";
 import SearchBar from "@/components/SearchBar";
 import HeroArtwork from "@/components/home/HeroArtwork";
+import LegacyResponsiveImage from "@/components/LegacyResponsiveImage";
 import NameColoringTeaser from "@/components/name-coloring/NameColoringTeaser";
 import {
   getAllPublishedCategories,
@@ -25,7 +26,9 @@ import {
 import { constructMetadata } from "@/lib/seo";
 import { getPublishedCardPage } from "@/db/page-cards";
 
-export const dynamic = "force-dynamic";
+// Public homepage content can be briefly cached to reduce database work and TTFB.
+// A short ISR window keeps newly published coloring pages and categories fresh.
+export const revalidate = 300;
 
 export const metadata = constructMetadata({
   title: "Free Printable Coloring Pages for Kids | CraftColoring",
@@ -170,8 +173,11 @@ export default async function HomePage() {
                   <span className="z-10 flex shrink-0 items-center gap-2 bg-[#f9f5ff] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-[#7649aa]">
                     <Sparkles className="h-4 w-4" /> Color me!
                   </span>
-                  <div className="flex min-h-0 flex-1 items-center justify-center bg-white p-4 sm:p-6">
-                    <img src={heroImage} alt={heroTitle} className="h-full max-h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]" fetchPriority="high" />
+                  <div className="relative flex min-h-0 flex-1 items-center justify-center bg-white p-4 sm:p-6">
+                    <LegacyResponsiveImage src={heroImage} alt={heroTitle} fill
+                      sizes="(min-width: 1024px) 45vw, 90vw"
+                      className="object-contain transition duration-500 group-hover:scale-[1.03]"
+                      loading="eager" fetchPriority="high" />
                   </div>
                   <span className="z-10 block truncate bg-white px-5 pb-4 pt-1 text-center text-sm font-extrabold text-[#49346b]">{heroTitle}</span>
                 </Link>
@@ -182,7 +188,7 @@ export default async function HomePage() {
                   <span aria-hidden="true">✿</span> Color outside the lines!
                 </div>
                 {cornerCategory?.imageUrl && <Link href={"/coloring-pages/" + cornerCategory.slug + "/"} aria-label={"Explore " + cornerCategory.name} className="absolute -bottom-2 left-[8%] hidden h-24 w-24 rotate-[-12deg] overflow-hidden rounded-2xl border-[5px] border-white bg-white shadow-2xl transition hover:rotate-0 sm:block">
-                  <img src={cornerCategory.imageUrl} alt={cornerCategory.name} className="h-full w-full object-contain" loading="lazy" />
+                  <LegacyResponsiveImage src={cornerCategory.imageUrl} alt={cornerCategory.name} fill sizes="96px" className="object-contain" loading="lazy" />
                 </Link>}
               </div>
             ) : (
