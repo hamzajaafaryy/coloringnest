@@ -1,7 +1,6 @@
 import ColoringGrid from "@/components/ColoringGrid";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CategoryCard from "@/components/CategoryCard";
-import AdPlaceholder from "@/components/AdPlaceholder";
 
 export const dynamic = "force-dynamic";
 
@@ -74,11 +73,6 @@ export default async function FreeColoringPagesPage() {
 
         <ColoringGrid pages={pages} />
       </section>
-
-      <AdPlaceholder
-        slotName="Free Pages Hub Banner"
-        format="horizontal"
-      />
 
       <section className="space-y-6">
         <h2 className="text-2xl font-black text-[#2b2140]">
