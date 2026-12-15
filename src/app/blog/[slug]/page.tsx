@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Clock, User, ArrowLeft, BookOpen, Sparkles } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import RelatedColoringPages from "@/components/RelatedColoringPages";
-import AdPlaceholder from "@/components/AdPlaceholder";
 import ArticleContent from "@/components/ArticleContent";
 import { getPublishedCardPage } from "@/db/page-cards";
 import { getBlogPostBySlugFromDb } from "@/db/queries";
@@ -87,7 +86,6 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
           <div className="min-w-0">
-            <AdPlaceholder slotName="Article Top Banner" format="horizontal"/>
             <ArticleContent content={post.content || ""}/>
             {faqs.length>0 && <section className="mt-14 border-t border-[#2b2140]/10 pt-9"><div className="mb-6"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#7549b8]">Quick answers</p><h2 className="mt-2 text-3xl font-black text-[#2b2140]">Frequently Asked Questions</h2></div><div className="space-y-3">{faqs.map((faq,index)=><details key={index} className="group rounded-2xl border border-[#2b2140]/10 bg-white p-5 open:border-[#bda5df] open:bg-[#faf7ff]"><summary className="cursor-pointer list-none pr-7 text-base font-bold text-[#2b2140] marker:hidden">{faq.question}<span className="float-right text-xl text-[#7549b8] group-open:rotate-45">+</span></summary><p className="mt-3 leading-7 text-[#625973]">{faq.answer}</p></details>)}</div></section>}
             {post.tags?.length ? <div className="mt-10 flex flex-wrap gap-2 border-t border-[#2b2140]/10 pt-6">{post.tags.map(tag=><span key={tag} className="rounded-full bg-[#f2ecfa] px-3 py-1.5 text-xs font-semibold text-[#59398a]">#{tag.replace(/\\s+/g,"")}</span>)}</div> : null}
