@@ -27,13 +27,16 @@ export default function Privacy() {
       <p>Advertising on child-directed pages may be limited or treated as child-directed where required. We do not knowingly use interest-based advertising to target children under 13 or build advertising profiles from their activity on child-directed content.</p>
       <h2>6. Service providers and external links</h2>
       <p>We rely on service providers for website hosting, database and file storage, security, analytics, and advertising. They may process information on our behalf or under their own privacy terms when providing their services. Links to third-party websites are provided for reference; those websites have their own privacy practices, which we do not control.</p>
-      <h2>7. Data retention and security</h2>
+      <h2>7. Site administration and Pinterest integration</h2>
+      <p>CraftColoring administrators may connect a Pinterest account to manage publishing from the site's private Creator Studio. If an administrator enables this integration, Pinterest may provide limited permissions to read the administrator's boards and create Pins that the administrator reviews and approves. The site stores the integration credentials and related publishing records in its private database for this administrative function. These credentials are not intended to be visible to public visitors. An administrator can disconnect the integration in Creator Studio; the site then removes the saved Pinterest credentials and cancels pending approved Pins. Pins already published remain subject to Pinterest's own controls and privacy policy. This integration is for site administration, not for public visitor accounts.
+
+      <h2>8. Data retention and security</h2>
       <p>We retain information for as long as reasonably necessary for the purpose for which it was collected, including responding to requests, maintaining security, meeting legal obligations, and resolving disputes. We use reasonable technical and organizational measures intended to protect information, but no internet transmission or storage system can be guaranteed to be completely secure.</p>
-      <h2>8. Your privacy choices and rights</h2>
+      <h2>9. Your privacy choices and rights</h2>
       <p>You can manage browser cookies and local storage through your device settings and review Google's advertising controls using the links above. Depending on where you live, you may have rights to request access to, correction of, deletion of, or restriction of certain personal information, or to object to certain processing. We will review requests in accordance with applicable law and may need to verify your identity before responding.</p>
-      <h2>9. Changes to this policy</h2>
+      <h2>10. Changes to this policy</h2>
       <p>We may update this policy when our website, services, or legal obligations change. The date at the top indicates when this version was last updated. Please check this page periodically.</p>
-      <h2>10. Contact</h2>
+      <h2>11. Contact</h2>
       <p>For privacy questions or requests, visit our <Link href="/contact/" className="font-bold underline">Contact page</Link>. Please include “Privacy Request” in the subject of your message and identify the page or service involved where relevant.</p>
     </article>
   );
